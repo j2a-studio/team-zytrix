@@ -786,7 +786,7 @@ const dateL=()=>nowD().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',
 
 V.home=()=>{
   if(!isAdm())return homeMember();
-  const S=members().map(mStat).sort(sevSort),L=accounts().filter(liveAcc),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),q=upVids(null),late=q.filter(isLate).length,w=S.filter(s=>!s.r.off),al=alerts(),tl=tasks().filter(t=>tLive(t)&&!tLinked(t)),ok=t>0&&n>=t;
+  const S=members().map(mStat).sort(sevSort),L=accounts().filter(x=>liveAcc(x)&&member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),q=upVids(null),late=q.filter(isLate).length,w=S.filter(s=>!s.r.off),al=alerts(),tl=tasks().filter(t=>tLive(t)&&!tLinked(t)),ok=t>0&&n>=t;
   return `<div class="hero"><div class="between" style="position:relative"><div><div class="sub">${dateL()}</div><h2>${hello()} 👑</h2></div><button class="btn pri" data-a="taskAdd">＋ Task</button></div>
    <div class="hrow">${ring(pct(n,t),ok?'#22c55e':'#8b7cff',112,`<b class="num" style="font-size:27px">${n}<span style="font-size:14px;color:var(--t3)">/${t}</span></b><small>videos bani</small>`,9)}
     <div class="stl"><div data-a="go" data-v="vid"><span>📤 Upload hui</span><b class="num" style="color:#4ade80">${DVID(TODAY).length}</b></div><div data-a="go" data-v="vid"><span>⏳ Upload baqi</span><b class="num" style="color:${late?'#f87171':''}">${q.length}${late?` <small>${late} late</small>`:''}</b></div><div data-a="go" data-v="att"><span>👥 Haazir</span><b class="num">${w.filter(s=>!s.r.no).length}/${w.length}</b></div></div></div></div>
@@ -879,8 +879,8 @@ V.acc=()=>{
   if(!fl[F.acc])F.acc='all';
   const keys=Object.keys(fl).filter(k=>k==='all'||k===F.acc||all.some(fl[k][1]));
   const l=all.filter(fl[F.acc][1]).filter(x=>!q||[x.a.name,x.o.label,adm?x.a.email:'',adm?mobName(x.a.mobile):''].some(s=>String(s||'').toLowerCase().includes(q))).sort((a,b)=>(!!b.o.owner-!!a.o.owner)||accTitle(a).localeCompare(accTitle(b)));
-  const L=all.filter(liveAcc),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=a=>`<div class="phones">${a.map(accPhone).join('')}</div>`;
-  return `<div class="hero"><div class="between" style="position:relative"><div><h2>Accounts</h2><div class="sub num">${L.length} accounts</div></div>${adm?'<button class="btn pri" data-a="accAdd">＋ Account</button>':''}</div>
+  const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=a=>`<div class="phones">${a.map(accPhone).join('')}</div>`;
+  return `<div class="hero"><div class="between" style="position:relative"><div><h2>Accounts</h2><div class="sub num">${LA.length} accounts</div></div>${adm?'<button class="btn pri" data-a="accAdd">＋ Account</button>':''}</div>
    ${t?`<div class="between" style="margin-top:16px;position:relative"><b class="num" style="font-size:24px">${n}<span style="font-size:14px;color:var(--t3)">/${t} aaj</span></b><span class="sub">${n>=t?'🎉 Poora':t-n+' baqi'}</span></div><div class="bar" style="margin-top:8px;height:8px"><i class="${n>=t?'ok':''}" style="width:${pct(n,t)}%"></i></div>`:''}</div>
   ${compBar()}
   ${all.length>10||q?`<input class="search sec" style="margin-top:14px" id="accq" placeholder="Account ka naam" value="${esc(F.q)}">`:''}
