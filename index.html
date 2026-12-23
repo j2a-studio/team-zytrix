@@ -318,6 +318,21 @@ background:linear-gradient(135deg,var(--pc),#0b0d12 120%);box-shadow:0 0 0 2px #
 .vwho{margin-top:26px;font-size:17px;font-weight:800;border-bottom:1px solid var(--bd2);padding-bottom:8px}
 .seg2{overflow-x:auto;scrollbar-width:none}.seg2 button{white-space:nowrap}
 .alert .btn{flex:none}
+.net{font-size:11px;font-weight:800;color:var(--t3);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}#me{white-space:nowrap;flex:none}.net.on{color:#4ade80}.net.bz{color:#fbbf24}.net.off{color:#fca5a5}
+/* ── research ── */
+.rc{background:linear-gradient(180deg,var(--s1),#0e1118)}
+.rc.top{border-color:#f59e0b66;background:radial-gradient(380px 160px at 0 0,#f59e0b24,transparent 70%),linear-gradient(180deg,var(--s1),#0e1118)}
+.rk{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:15px;background:var(--s3);color:var(--t2)}
+.rc.top .rk{background:#f59e0b2e;font-size:21px}
+.rs{border-color:#f59e0b55;background:radial-gradient(420px 180px at 0 0,#f59e0b22,transparent 70%),linear-gradient(180deg,var(--s1),#0c0f15);padding:16px}
+.rs.ok{border-color:#22c55e55;background:radial-gradient(420px 180px at 0 0,#22c55e22,transparent 70%),linear-gradient(180deg,var(--s1),#0c0f15)}
+.rsl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rsl>*{height:66px;border-radius:14px;border:1.5px dashed var(--bd2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--t3);min-width:0;padding:0 6px}
+.rsl b{font-size:19px;line-height:1}.rsl span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsl .on{border:1.5px solid #22c55e55;background:#22c55e17;color:#86efac}
+.rwk{display:flex;justify-content:space-between;margin-top:14px;font-size:10px;font-weight:700;color:var(--t3)}
+.rwk span{display:flex;flex-direction:column;align-items:center;gap:5px}.rwk i{width:9px;height:9px;border-radius:50%;background:var(--s3)}.rwk .g i{background:#22c55e}.rwk .a i{background:#f59e0b}
+.vwm>b{display:block;margin-bottom:8px}
 @media(max-width:899px){nav{overflow-x:auto;scrollbar-width:none}nav button{flex:1 0 54px}}</style>
 </head>
 <body>
@@ -336,7 +351,7 @@ background:linear-gradient(135deg,var(--pc),#0b0d12 120%);box-shadow:0 0 0 2px #
 </div>
 
 <div id="app" hidden>
-  <header><div class="logo">J2A</div><div class="t">Ops</div><div class="sp"></div><i class="sync" id="sync" title="Sync"></i><span class="me" id="me"></span><button class="lo" data-a="logout" title="Logout"><b>⏻</b><span>Logout</span></button></header>
+  <header><div class="logo">J2A</div><div class="t">Ops</div><div class="sp"></div><i class="sync" id="sync" title="Sync"></i><span class="net off" id="net"></span><span class="me" id="me"></span><button class="lo" data-a="logout" title="Logout"><b>⏻</b><span>Logout</span></button></header>
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
@@ -411,18 +426,53 @@ const LS_L='j2aops_login_v1';
   if(!getIn(R,['work','ops','members'])&&L0.m)setIn(R,['work','ops','members'],L0.m);
   if(!getIn(R,['work','ops','config','adminHash'])&&L0.ah)setIn(R,['work','ops','config','adminHash'],L0.ah);}catch(e){}})();
 function saveLogin(){try{const ms=getIn(R,['work','ops','members'])||{},m={};ents(ms).forEach(([id,x])=>{m[id]={name:x.name,pinHash:x.pinHash,removed:x.removed||null,created:x.created||0,head:x.head||null,depts:x.depts||{},edId:x.edId||null};});
-  localStorage.setItem(LS_L,JSON.stringify({m,ah:getIn(R,['work','ops','config','adminHash'])||null}));}catch(e){}}
-let cT=0; function cacheSave(){clearTimeout(cT);cT=setTimeout(()=>{saveLogin();
+  // Server se jawab aane se pehle khali cheez kabhi purani login cache ke upar na likho
+  let o={};try{o=JSON.parse(localStorage.getItem(LS_L)||'{}')||{};}catch(e){}
+  localStorage.setItem(LS_L,JSON.stringify({m:Object.keys(m).length?m:(o.m||{}),ah:getIn(R,['work','ops','config','adminHash'])||o.ah||null}));}catch(e){}}
+let cT=0; function cacheSave(){if(!cT)cT=setTimeout(()=>{if(window.requestIdleCallback)requestIdleCallback(cacheNow,{timeout:1500});else cacheNow();},700);}
+function cacheNow(){if(!cT)return;clearTimeout(cT);cT=0;saveLogin();
   // Bara data ho to bhi cache fail na ho: pehle sab, phir halka version
   const tries=[R,{...R,capcards:undefined,piccards:undefined,mindmaps:undefined},{work:R.work,tiktokMobiles:R.tiktokMobiles}];
-  for(const t of tries){try{localStorage.setItem(LS_C,JSON.stringify(t));return;}catch(e){}}},400);}
+  for(const t of tries){try{localStorage.setItem(LS_C,JSON.stringify(t));return;}catch(e){}}}
+const A_LATER=[];
 
 function fail(e){console.error(e);toast('⚠️ Save nahi hua: '+((e&&e.code)||'internet check karo'),1);}
 function send(fn){if(fbReady){try{Promise.resolve(fn()).catch(fail);}catch(e){fail(e);}}else Q.push(fn);}
-function put(path,v){setIn(R,path.split('/'),v);cacheSave();draw();send(()=>db.ref(path).set(v));}
-function upd(path,o){Object.keys(o).forEach(k=>setIn(R,(path+'/'+k).split('/'),o[k]));cacheSave();draw();send(()=>db.ref(path).update(o));}
-function inc(path,n){const p=path.split('/');setIn(R,p,Math.max(0,(+getIn(R,p)||0)+n));cacheSave();draw();send(()=>db.ref(path).set(firebase.database.ServerValue.increment(n)));}
-
+// ═════════ SAVE ENGINE (offline bhi mehfooz) ═════════
+// Har save pehle is device par likha jata hai (LS_OB), phir server ko. Server "mil gaya" kahe tab hi yahan se hatta hai.
+// App band ho jaye ya net chala jaye to agli dafa khulte hi khud chala jata hai.
+// Ginti wale save (inc) ke sath ek nishan (work/ops/ack/<id>) jata hai, taake dobara bhejne par ginti do dafa na ho.
+const LS_OB='j2aops_ob_',LS_NA='j2aops_noack',TAB=uid('tab'),OB=new Map();
+const SV_TS={'.sv':'timestamp'},svInc=n=>({'.sv':{increment:n}});
+let NET=false,NOACK=false,_obN=0;try{NOACK=!!localStorage.getItem(LS_NA);}catch(e){}
+const PERF={t:{}},mark=k=>{if(!PERF.t[k])PERF.t[k]=Math.round(performance.now());};
+if(navigator.locks)navigator.locks.request('j2a-'+TAB,()=>new Promise(()=>{})).catch(()=>{});   // "ye tab zinda hai"
+const obKeep=o=>{try{localStorage.setItem(LS_OB+o.id,JSON.stringify(o));}catch(e){}};
+function obDone(o){OB.delete(o.id);try{localStorage.removeItem(LS_OB+o.id);}catch(e){}netUI();}
+const denied=e=>/permission/i.test(String(e&&(e.code||e.message)||''));
+function op(k,p,v){const o=JSON.parse(JSON.stringify({k,p,v:v===undefined?null:v}));o.id=uid('o');o.at=nowMs();o.q=++_obN;o.tab=TAB;OB.set(o.id,o);obKeep(o);netUI();if(fbReady)opSend(o);else Q.push(()=>opSend(o));}
+function opSend(o){let r;const ack=o.k==='inc'&&!NOACK&&!o.na;
+  if(o.k==='inc'&&NET&&!o.s){o.s=1;obKeep(o);}
+  try{r=o.k==='set'?db.ref(o.p).set(o.v):o.k==='upd'?db.ref(o.p).update(o.v):ack?db.ref().update({[o.p]:svInc(o.v),['work/ops/ack/'+o.id]:o.at}):db.ref(o.p).set(svInc(o.v));}catch(e){obDone(o);fail(e);return;}
+  return Promise.resolve(r).then(()=>{obDone(o);if(ack)db.ref('work/ops/ack/'+o.id).remove().catch(()=>{});},e=>{
+    if(ack&&denied(e)){o.na=1;NOACK=true;try{localStorage.setItem(LS_NA,'1');}catch(x){}return opSend(o);}   // rules nishan ki ijazat nahi dete → seedha save
+    obDone(o);fail(e);});}
+// Pichli dafa ke reh gaye saves (dusre khule tab ke saves ko haath nahi lagate)
+const obRead=()=>{const l=[];try{Object.keys(localStorage).filter(k=>k.startsWith(LS_OB)).forEach(k=>{try{l.push(JSON.parse(localStorage.getItem(k)));}catch(e){localStorage.removeItem(k);}});}catch(e){}return l;};
+async function obReplay(){const mine=[];
+  const claim=async()=>{const held=new Set();if(navigator.locks)(await navigator.locks.query()).held.forEach(l=>held.add(l.name));
+    obRead().forEach(o=>{if(o.tab===TAB||held.has('j2a-'+o.tab)||(!navigator.locks&&nowMs()-o.at<6e4))return;if(nowMs()-o.at>7*864e5){localStorage.removeItem(LS_OB+o.id);return;}o.tab=TAB;obKeep(o);mine.push(o);});};
+  if(navigator.locks)await navigator.locks.request('j2a-replay',claim);else await claim();
+  if(!mine.length)return;mine.sort((a,b)=>a.at-b.at||a.q-b.q);
+  await Promise.all(mine.filter(o=>o.k==='inc'&&o.s).map(async o=>{if(o.na||NOACK){o.skip=1;return;}try{if((await db.ref('work/ops/ack/'+o.id).once('value')).val())o.skip=2;}catch(e){o.skip=1;}}));
+  mine.forEach(o=>{if(o.skip){if(o.skip===2)db.ref('work/ops/ack/'+o.id).remove().catch(()=>{});obDone(o);return;}
+    if(o.k==='upd'&&o.v)Object.keys(o.v).forEach(k=>{const x=o.v[k];if(x&&x['.sv']==='timestamp')o.v[k]=o.at;});   // check-in ka asli waqt
+    OB.set(o.id,o);opSend(o);});
+  toast('✓ '+mine.length+' purane save server par bhej diye');}
+function put(path,v){setIn(R,path.split('/'),v);cacheSave();draw();op('set',path,v);}
+function upd(path,o){Object.keys(o).forEach(k=>setIn(R,(path+'/'+k).split('/'),o[k]));cacheSave();draw();op('upd',path,o);}
+function inc(path,n){const p=path.split('/');setIn(R,p,Math.max(0,(+getIn(R,p)||0)+n));cacheSave();draw();op('inc',path,n);}
+function netUI(){const e=$('#net');if(!e)return;const n=OB.size;e.textContent=!NET?(n?'Offline · '+n+' save baqi':'Offline'):n?n+' ja rahe hain':'Live';e.className='net '+(!NET?'off':n?'bz':'on');}
 // ── getters ──
 const OPS=()=>getIn(R,['work','ops'])||{};
 const CFG=()=>OPS().config||{};
@@ -506,7 +556,9 @@ const myOpenTasks=id=>tasks().filter(t=>tFor(t,id)&&tLive(t)&&!tDoneBy(t,id));
 
 // ═════════ FIREBASE (background — UI kabhi iska intezar nahi karta) ═════════
 // Pehle chhota zaroori data (login), phir baqi. Haazri/payment sirf zaroori mahine ka — 1000 members par bhi tez.
-const LIS=['work/ops/config','work/ops/members','work/ops/online','work/ops/campaigns','work/ops/tasks','work/ops/pd/'+TODAY,'work/ops/pm/'+YM,'work/ops/daily/'+TODAY,'work/ops/rd/'+TODAY,'tiktokMobiles','work/ops/vids/open',...DAYS.map(d=>'work/ops/posts/'+d).reverse(),...DAYS.map(d=>'work/ops/vids/done/'+d).reverse(),'tiktok'];
+const LIS1=['work/ops/config','work/ops/members'];
+const LIS2=['work/ops/vids/open','work/ops/tasks','work/ops/campaigns','work/ops/posts/'+TODAY,'work/ops/vids/done/'+TODAY,'work/ops/pd/'+TODAY,'work/ops/pm/'+YM,'work/ops/daily/'+TODAY,'work/ops/rd/'+TODAY,'work/ops/online','tiktokMobiles','tiktok'];
+const LIS3=DAYS.slice(0,-1).reverse().flatMap(d=>['work/ops/posts/'+d,'work/ops/vids/done/'+d]);   // purane din
 // ── Mahine ka data (haazri, check-in, posts, payment): admin/manager ko sab ka, member ko sirf apna ──
 const MON_ON={};
 function monthListen(ym){
@@ -521,45 +573,95 @@ function presence(){if(!fbReady||!ME||PRES===ME.id)return;PRES=ME.id;const r=db.
 const isOnline=id=>!!getIn(OPS(),['online',id]);
 // Raat 12 baje din badle to app khud naya din shuru kare
 // (Aaj ke campaigns / "sirf aaj" tasks kal khud "Kal" mein chale jate hain — din badalte hi reload)
-function dayCheck(){if(ymd()!==TODAY&&!SH&&!PK_BUSY)location.reload();}
+function dayCheck(){if(ymd()!==TODAY&&!SH&&!PK_BUSY&&canReload()){cacheNow();location.reload();}}
 setInterval(dayCheck,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck();});
 window.addEventListener('focus',dayCheck);
 // ── Private data: har member ko SIRF apni caption/pic cards ka data aata hai; admin ko sab + business structure ──
 let PRIV=null; const PRIV_OFF=[];
-const capOwner=()=>isAdm()?'admin':(((member(ME.id)||{}).edId)||ME.id);
 function startPriv(){
-  if(!fbReady||!ME)return; const want=ME.role+':'+capOwner(); if(PRIV===want)return; stopPriv(); PRIV=want;
-  const ps=isAdm()?['capcards','piccards','mindmaps']:['capcards/'+capOwner(),'piccards/'+capOwner()];
-  ps.forEach(p=>{const r=db.ref(p);const h=r.on('value',s=>{setIn(R,p.split('/'),s.val());cacheSave();draw();},e=>console.warn(p,e&&e.code));PRIV_OFF.push(()=>r.off('value',h));});
+  if(!fbReady||!ME)return; const want=ME.role+':'+capOwner(); if(PRIV===want)return;
+  if(PRIV)stopPriv(); PRIV=want;   // pehli dafa cache wali cards screen par rehti hain (pehle yahan mit jati thin)
+  const ps=isAdm()?['capcards','piccards']:['capcards/'+capOwner(),'piccards/'+capOwner()];
+  ps.forEach(privOn);
 }
-function stopPriv(){PRIV_OFF.splice(0).forEach(f=>{try{f();}catch(e){}});PRIV=null;delete R.capcards;delete R.piccards;delete R.mindmaps;IMGS={};cacheSave();}
+function privOn(p){const r=db.ref(p),h=r.on('value',s=>{mark(p);setIn(R,p.split('/'),s.val());cacheSave();draw();},e=>console.warn(p,e&&e.code));PRIV_OFF.push(()=>r.off('value',h));}
+let MAPS=false;function mapsOn(){if(MAPS||!fbReady||!isAdm())return;MAPS=true;privOn('mindmaps');}   // mind maps sirf page kholne par
+function stopPriv(){PRIV_OFF.splice(0).forEach(f=>{try{f();}catch(e){}});PRIV=null;MAPS=false;delete R.capcards;delete R.piccards;delete R.mindmaps;IMGS={};cacheSave();}
 function setSync(s){const e=$('#sync');if(e)e.className='sync '+(s||'');}
 function waitFb(){return fbReady?Promise.resolve():new Promise(r=>_fbWait.push(r));}
-function startFb(){
-  if(!window.firebase){setSync('err');toast('Firebase load nahi hua — internet check karo',1);return;}
+// ── Firebase shuru ──
+let fbInit=false,_netWait=[],_retry=0;
+function lis(p){db.ref(p).on('value',s=>{mark(p);setIn(R,p.split('/'),s.val());if(p==='work/ops/config'){CFGOK=true;if(isAdm()&&!getIn(s.val()||{},['pay','attStart']))db.ref('work/ops/config/pay/attStart').set(TODAY);}if(p==='tiktok')ttLoaded=true;cacheSave();draw();if(!ME)drawWho();},e=>{console.warn(p,e&&e.code);if(p==='work/ops/vids/open'){VIDERR=true;draw();}});}
+const addJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'));};document.head.appendChild(s);});
+async function loadFb(){for(const n of ['app','auth','database']){if(n==='app'?window.firebase:window.firebase&&firebase[n])continue;await addJs('https://www.gstatic.com/firebasejs/10.13.0/firebase-'+n+'-compat.js');}}
+async function startFb(){
+  if(fbInit)return;
+  if(!(window.firebase&&firebase.auth&&firebase.database)){setSync('err');netUI();try{await loadFb();}catch(e){clearTimeout(_retry);_retry=setTimeout(startFb,5000);return;}if(fbInit)return;}
+  fbInit=true;mark('scripts');
   firebase.initializeApp(FB_CFG); db=firebase.database(); const auth=firebase.auth();
-  auth.onAuthStateChanged(u=>{
-    if(!u){auth.signInAnonymously().catch(e=>{setSync('err');toast('Sign-in fail: '+e.code,1);});return;}
-    if(fbReady)return; fbReady=true;
+  db.ref('.info/connected').on('value',s=>{NET=!!s.val();if(NET){mark('connect');_netWait.splice(0).forEach(r=>r());}setSync(NET?'on':'');netUI();});
+  // Server aur is device ki ghari ka farq — check-in / din ka hisaab server ke waqt se
+  db.ref('.info/serverTimeOffset').on('value',s=>{const v=+s.val()||0;if(Math.abs(v-SKEW)<1000)return;SKEW=v;try{localStorage.setItem(LS_SK,String(v));}catch(e){}dayCheck();draw();});
+  let busy=false;const signIn=()=>auth.signInAnonymously().catch(()=>{setSync('err');setTimeout(()=>{if(!auth.currentUser)signIn();},4000);});
+  auth.onAuthStateChanged(async u=>{
+    if(!u){signIn();return;}
+    if(fbReady||busy)return;busy=true;mark('auth');
+    // Reh gaye saves pehle bhejo, warna server ka purana data un ke upar aa jata
+    if(obRead().some(o=>o.tab!==TAB)){if(!NET)await new Promise(r=>_netWait.push(r));try{await obReplay();}catch(e){console.warn(e);}}
+    fbReady=true;
     Q.splice(0).forEach(fn=>send(fn)); _fbWait.splice(0).forEach(r=>r());
-    LIS.forEach(p=>db.ref(p).on('value',s=>{setIn(R,p.split('/'),s.val());if(p==='work/ops/config'){CFGOK=true;if(isAdm()&&!getIn(s.val()||{},['pay','attStart']))db.ref('work/ops/config/pay/attStart').set(TODAY);}if(p==='tiktok')ttLoaded=true;cacheSave();draw();if(!ME)drawWho();},e=>{console.warn(p,e&&e.code);if(p==='work/ops/vids/open'){VIDERR=true;draw();}}));
-    db.ref('.info/connected').on('value',s=>setSync(s.val()?'on':''));
-    // Server aur is device ki ghari ka farq — check-in / din ka hisaab server ke waqt se
-    db.ref('.info/serverTimeOffset').on('value',s=>{const v=+s.val()||0;if(Math.abs(v-SKEW)<1000)return;SKEW=v;try{localStorage.setItem(LS_SK,String(v));}catch(e){}dayCheck();draw();});
-    startPriv();monthListen(YM);presence();
+    // Tarteeb: login → cards → aaj ka kaam → accounts → purani history (thori der baad)
+    LIS1.forEach(lis);startPriv();LIS2.forEach(lis);monthListen(YM);presence();setTimeout(()=>LIS3.forEach(lis),1500);
   });
 }
 document.addEventListener('DOMContentLoaded',startFb);
+// ── Phone lock / net wapas: purana connection aksar "zinda" dikhta hai par mara hota hai, is liye foran naya banao ──
+let _hid=0,_kick=0,NEWV=false;
+function kick(){if(!fbInit){startFb();return;}if(nowMs()-_kick<5000)return;
+  if([...OB.values()].some(o=>o.k==='inc'&&o.s))return;   // ginti raaste mein ho to SDK khud sambhale (do dafa na ho)
+  _kick=nowMs();db.goOffline();db.goOnline();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){_hid=Date.now();cacheNow();return;}
+  if(NEWV&&!SH&&!PK_BUSY&&!Object.keys(TYPED).length){location.reload();return;}
+  if(_hid&&Date.now()-_hid>15000)kick();_hid=0;});
+window.addEventListener('online',kick);window.addEventListener('offline',()=>{NET=false;setSync('');netUI();});
+window.addEventListener('pageshow',e=>{if(e.persisted)kick();});window.addEventListener('pagehide',()=>cacheNow());
+// Net kharab ho aur save 8 sec se atka ho to connection dobara banao
+setInterval(()=>{if(document.hidden||!NET||!OB.size)return;const o=[...OB.values()][0];if(nowMs()-o.at>8000&&nowMs()-_kick>20000)kick();},4000);
+// ── App ki file device par: net na ho tab bhi khulti hai (sw.js isi folder mein honi chahiye) ──
+if('serviceWorker' in navigator&&window.isSecureContext&&/^http/.test(location.protocol)){navigator.serviceWorker.register('sw.js?p='+encodeURIComponent(location.pathname),{scope:location.pathname}).catch(e=>console.warn('sw',e&&e.message));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='j2a-new'&&!NEWV){NEWV=true;toast('🆕 App ka naya version aa gaya, agli dafa khud khulega');}});}
+const canReload=()=>navigator.onLine!==false||!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 
+// ── Speed check: asal waqt har marhale ka ──
+A_LATER.push(()=>{A.speed=async()=>{SH={f:[],go:()=>{}};$('#sheet').hidden=false;const kb=p=>{const v=getIn(R,p.split('/'));return v==null?'0':(JSON.stringify(v).length/1024).toFixed(1);};
+  const row=(l,v,c)=>`<div class="pl"><span>${l}</span><b class="num" ${c?`style="color:${c}"`:''}>${v}</b></div>`,ms=k=>PERF.t[k]?(PERF.t[k]/1000).toFixed(2)+' s':'abhi nahi';
+  const show=rtt=>{$('#sh').innerHTML=`<div class="sh-h"><b>⚡ Speed check</b><button class="x" data-a="closeSheet">✕</button></div><div class="sh-sub">Is device par app khulne ke baad kitni der mein kya aaya</div>
+   ${row('Server tak aana jana',rtt,/^\d/.test(rtt)?(parseInt(rtt)<500?'#4ade80':'#fbbf24'):'')}${row('Firebase files',ms('scripts'))}${row('Sign-in',ms('auth'))}${row('Connection',ms('connect'))}${row('Baqi saves',OB.size)}
+   <div class="sub" style="margin:14px 0 4px;font-weight:800">Data: kab aaya · size</div>${['work/ops/config','work/ops/members','capcards','piccards','work/ops/vids/open','work/ops/tasks','work/ops/campaigns','tiktok'].map(p=>row(esc(p.split('/').pop()),(PERF.t[p]?ms(p):PERF.t[p+'/'+capOwner()]?ms(p+'/'+capOwner()):'abhi nahi')+' · '+kb(p)+' KB')).join('')}`;};
+  show('naap raha hai…');if(!NET){show('Offline');return;}
+  const a=[];for(let i=0;i<3;i++){const t=performance.now();try{await db.ref('work/ops/ack/ping'+uid('')).once('value');}catch(e){}a.push(performance.now()-t);}
+  if(!$('#sheet').hidden)show(Math.round(a.sort((x,y)=>x-y)[1])+' ms');};});
+const capOwner=()=>isAdm()?'admin':(((member(ME.id)||{}).edId)||ME.id);
 // ═════════ RENDER LOOP ═════════
 let _raf=0,_pend=false;
 function draw(){if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;if(!ME||$('#app').hidden)return;
-  const a=document.activeElement;if(a&&$('#main').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){_pend=true;return;}
-  render();});}
+  render(true);});}
+// Koi likh raha ho to us ka khana chhede baghair baqi screen taza karo (pehle poori screen ruk jati thi)
+function paint(html,soft){const M=$('#main'),a=document.activeElement;
+  if(!soft||!a||!M.contains(a)||!/INPUT|TEXTAREA|SELECT/.test(a.tagName)){M.innerHTML=html;return;}
+  const sel=a.id?'#'+CSS.escape(a.id):a.dataset.cx?`[data-cx="${CSS.escape(a.dataset.cx)}"]`:a.dataset.ct?`[data-ct="${CSS.escape(a.dataset.ct)}"]`:'';
+  const box=document.createElement('div');box.innerHTML=html;const t=sel&&box.querySelector(sel);
+  const path=(n,root)=>{const p=[];for(;n!==root;n=n.parentNode)p.unshift(n);return p;};
+  if(!t){_pend=true;return;}const pa=path(a,M),pb=path(t,box);
+  if(pa.length!==pb.length||pa.some((n,i)=>n.nodeName!==pb[i].nodeName)){_pend=true;return;}
+  let L=M,N=box;pa.forEach((lc,i)=>{const nc=pb[i],ks=[...N.childNodes],at=ks.indexOf(nc);
+    [...L.childNodes].forEach(c=>{if(c!==lc)c.remove();});ks.slice(0,at).forEach(c=>L.insertBefore(c,lc));ks.slice(at+1).forEach(c=>L.appendChild(c));
+    if(lc!==a){[...lc.attributes].forEach(x=>{if(!nc.hasAttribute(x.name))lc.removeAttribute(x.name);});[...nc.attributes].forEach(x=>{if(lc.getAttribute(x.name)!==x.value)lc.setAttribute(x.name,x.value);});}
+    L=lc;N=nc;});}
 document.addEventListener('focusout',()=>{if(_pend){_pend=false;setTimeout(draw,60);}});
 
-const MORE=['sale','map','set','more','pay','team','att','ctrl'];
+const MORE=['comp','sale','map','set','more','pay','team','att','ctrl'];
 function navItems(){
   const cn=capList().filter(c=>c._o===capOwner()).length+picList().filter(c=>c._o===capOwner()).length;
   const cards=['cards','✍️','Cards'+(cn?`<span class="bdg">${cn}</span>`:'')];
@@ -567,6 +669,7 @@ function navItems(){
   const d=myDepts(),hd=(member(ME.id)||{}).head,it=[['home','🏠','Home']];
   if(isUp()){const n=upVids(isHeadOf('up')?null:ME.id).filter(v=>v.day<=TODAY).length;it.push(['up','📤','Upload'+(n?`<span class="bdg">${n}</span>`:'')]);}
   if(isMk()){const n=backVids(ME.id).length;it.push(['make','🎬','Banao'+(n?`<span class="bdg">${n}</span>`:'')]);}
+  if(isUp()||isMk()){const n=isUp()&&isUpM(member(ME.id))?Math.max(0,compTgt()-compBy(ME.id).length):0;it.push(['comp',isUp()?'🥊':'💡',(isUp()?'Research':'Ideas')+(n?`<span class="bdg">${n}</span>`:'')]);}
   if(d.includes('gaming')||hd==='gaming')it.push(['camp','🎮','Gaming']);
   if(d.includes('grow')||hd||accounts().some(x=>x.o.owner===ME.id))it.push(['acc','📱','Accounts']);
   if(d.includes('grow')||hd==='grow'||growAccs().length)it.push(['grow','🚀','Growth']);
@@ -575,13 +678,13 @@ function navItems(){
   const tn=myOpenTasks(ME.id).length;
   it.push(cards,['tasks','✅','Tasks'+(tn?`<span class="bdg">${tn}</span>`:'')]);return it;
 }
-function render(){
-  syncDepts();startPriv();monthListen(YM);if(PAYM!==YM)monthListen(PAYM);presence();
+function render(soft){
+  netUI();syncDepts();startPriv();monthListen(YM);if(PAYM!==YM)monthListen(PAYM);presence();
   const it=navItems(); if(!it.some(x=>x[0]===VIEW)&&!(isAdm()&&MORE.includes(VIEW)))VIEW='home';
   const navOn=MORE.includes(VIEW)?'more':VIEW;
   $('#nav').innerHTML=it.map(([k,i,l])=>`<button data-a="go" data-v="${k}" class="${k===navOn?'on':''}"><b>${i}</b><span>${l}</span></button>`).join('');
   $('#me').textContent=(isAdm()?'👑 ':'')+mName(ME.id);
-  $('#main').innerHTML=clockWarn()+(VIDERR?'<div class="alert r" style="margin-bottom:12px"><b>🔒</b><div class="tx">Video system ka data server se nahi khula<small>Firebase ke Rules mein "work/ops/vids" ki ijazat chahiye. Admin ko batao.</small></div></div>':'')+(V[VIEW]||V.home)();if(CALM)calSheet();if(MEMS&&SH&&SH.mem)memSheet();
+  paint(clockWarn()+(VIDERR?'<div class="alert r" style="margin-bottom:12px"><b>🔒</b><div class="tx">Video system ka data server se nahi khula<small>Firebase ke Rules mein "work/ops/vids" ki ijazat chahiye. Admin ko batao.</small></div></div>':'')+(V[VIEW]||V.home)(),soft===true);if(CALM)calSheet();if(MEMS&&SH&&SH.mem)memSheet();
 }
 
 // ═════════ VIEWS ═════════
@@ -655,7 +758,7 @@ function homeMember(gr){
   <div class="sec">${myAttHtml(m)}</div>
   ${m.head?(()=>{const g=mgrStat(m.head),bad=g.T.filter(s=>s.st[2]==='bad').sort(sevSort);return sec('⭐ Meri team ('+esc(dN(m.head))+') — aaj','<button class="btn sm pri" data-a="go" data-v="att">Poori team</button>',g.T.length?`<div class="grid k4">${kpi('✓ Check-in',g.ci+'/'+g.work.length,'','#4ade80')}${kpi('📤 Posts',g.posts+(g.tgt?'/'+g.tgt:''),g.tgt?pct(g.posts,g.tgt)+'%':'target set nahi')}${kpi('🔴 Peeche',g.bad,'',g.bad?'#f87171':'')}${kpi('✅ Task baqi',g.tOpen)}</div>${bad.length?`<div class="grid c2" style="margin-top:10px">${bad.slice(0,4).map(mCard).join('')}</div>`:''}`:`<div class="alert b"><b>ℹ️</b><div class="tx">Team abhi khali hai<small>Admin members ke Team → Edit mein ${esc(dN(m.head))} % 0 se zyada kare — phir yahan un ka poora haal aayega.</small></div></div>`);})():''}
   <div class="grid k4 sec">${kpi('🎬 Mera kaam aaj',memberPostsToday(ME.id),'videos bani + post hui')}${kpi('📅 Is mahine',memberPostsMonth(ME.id))}${kpi('✅ Tasks baqi',my.length)}${kpi(d.includes('gaming')?'🎮 Campaigns':'📱 Mere accounts',d.includes('gaming')?myCamp.length:myAcc.length)}</div>
-  ${pipeHome()}
+  ${pipeHome()}${compHome()}
   ${sec('📋 Aaj ke roz ke kaam',(()=>{const r=myRoutine(ME.id);return `<span class="chip">${r.filter(x=>x.done).length}/${r.length}</span>`;})(),routineHtml(ME.id,true))}
   ${sec('⚠️ Dhyan do','',alertHtml(alerts(ME.id)))}
   ${sec('✅ Aaj ke tasks',`<div class="row"><span class="chip">${myAll.length-my.length}/${myAll.length}</span><button class="btn sm" data-a="go" data-v="tasks">Sab</button></div>`,taskList(myAll,false,'Aaj koi task nahi 🎉'))}
@@ -814,6 +917,7 @@ V.camp=()=>{
 
 // ═════════ PHONE SECTIONS: Gaming · Monetized · Growth ═════════
 const SEC={
+  comp:{n:'Competitor research',tag:'Niche ke bare accounts',ic:'🥊',c:'#f59e0b'},
   make:{n:'Aaj kya banana hai',tag:'Video making',ic:'🎬',c:'#7c6cff'},
   up:  {n:'Upload dashboard',tag:'Uploading',ic:'📤',c:'#38bdf8'},
   vid: {n:'Video pipeline',tag:'Banane se post hone tak',ic:'🎬',c:'#7c6cff'},
@@ -918,37 +1022,14 @@ const comps=x=>ents(x&&x.o.comp).map(([id,c])=>({id,...c})).filter(c=>!c.removed
 // Link sirf https:// (ya @username se TikTok ka link) — javascript: jaisa kuch bhi kabhi link nahi banta
 const safeUrl=u=>{try{const p=new URL(String(u||'').trim());return p.protocol==='https:'||p.protocol==='http:'?p.href:'';}catch(e){return '';}};
 const compUrl=c=>safeUrl(c.url)||(String(c.name||'').replace(/^@/,'').trim()?'https://www.tiktok.com/@'+encodeURIComponent(String(c.name).replace(/^@/,'').trim()):'');
-const canComp=x=>!!x&&(canMng(x)||(!!ME&&x.o.owner===ME.id));
-function compCard(x,c,showAcc){const u=compUrl(c),can=canComp(x);
-  return `<div class="card" style="border-left:3px solid #f59e0b"><div class="between" style="align-items:flex-start"><div class="row" style="min-width:0"><div class="av">${esc(ini(c.name))}</div><div style="min-width:0">
-    <b style="word-break:break-all">${esc(c.name)}</b><div class="sub">${showAcc?'🆚 '+esc(accTitle(x))+' · ':''}${c.at?'📅 '+esc(dayFull(c.at)):''}${c.by?' · '+esc(mName(c.by)):''}</div></div></div>
-    ${can?`<button class="btn sm ghost" data-a="compEdit" data-k="${x.key}" data-id="${esc(c.id)}" title="Edit / hatao">✏️</button>`:''}</div>
-   ${c.note?`<div style="margin-top:8px;white-space:pre-wrap;word-break:break-word;font-size:13px;color:var(--t2)">💡 ${esc(c.note)}</div>`:'<div class="sub" style="margin-top:8px">Note nahi — ✏️ se likho ye kis cheez par kaam kar raha hai</div>'}
-   ${u?`<a class="btn sm" style="margin-top:10px;color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ TikTok par dekho</a>`:''}</div>`;}
+const canComp=x=>!!x&&(canMng(x)||isHeadOf('up')||(!!ME&&upOf(x)===ME.id));
 // Section ke neeche: is section ke sab accounts ke competitors ek jagah
 function compAll(all,k){const rows=all.flatMap(x=>comps(x).map(c=>({x,c}))),can=all.some(canComp);
   return sec('🥊 Competitors',`<div class="row"><span class="chip">${rows.length}</span>${can?`<button class="btn sm pri" data-a="compAdd" data-v="${k}">＋ Competitor</button>`:''}</div>`,
     rows.length?`<div class="grid c2">${rows.map(r=>compCard(r.x,r.c,true)).join('')}</div>`:empty('Abhi koi competitor nahi. Har account ke muqabil accounts yahan rakho — wo kis cheez par kaam kar rahe hain, taake video ideas milein.'+(can?`<br><br><button class="btn pri" data-a="compAdd" data-v="${k}">＋ Competitor add karo</button>`:'')));}
 // Account ke andar: sirf us account ke competitors
-const compSec=x=>{const cs=comps(x),can=canComp(x);return sec('🥊 Competitors',`<div class="row"><span class="chip">${cs.length}</span>${can?`<button class="btn sm pri" data-a="compAdd" data-k="${x.key}">＋ Competitor</button>`:''}</div>`,
+const compSec=x=>{const cs=comps(x).map(c=>({c})).sort(compRank).map(r=>r.c),can=canComp(x);return sec('🥊 Competitors',`<div class="row"><span class="chip">${cs.length}</span>${can?`<button class="btn sm pri" data-a="compAdd" data-k="${x.key}">＋ Competitor</button>`:''}</div>`,
   cs.length?`<div class="grid c2">${cs.map(c=>compCard(x,c)).join('')}</div>`:empty('Is account ka koi competitor add nahi'+(can?`<br><br><button class="btn pri" data-a="compAdd" data-k="${x.key}">＋ Competitor add karo</button>`:'')));};
-function compForm(x,c,k){const isNew=!c;c=c||{};
-  const pool=(k==='grow'?growAccs():k==='mon'?monAccs():[]).filter(canComp);
-  if(!x&&!pool.length){toast('Aap ke paas is section ka koi account nahi',1);return;}
-  form({title:isNew?'🥊 Naya competitor':'🥊 '+esc(c.name),sub:x?'🆚 '+esc(accNm(x)):'Kis account ka competitor hai',
-    f:[...(x?[]:[{k:'acc',l:'Hamara account',t:'select',o:pool.map(y=>[y.key,accNm(y)])}]),
-      {k:'name',l:'Competitor ka @username',v:c.name,ph:'@username'},
-      {k:'note',l:'💡 Ye kis cheez par kaam kar raha hai / kya idea lena hai',t:'area',v:c.note,ph:'e.g. 3D self-care explainers, hook pehle 2 sec mein, raat 9 baje post'},
-      {k:'url',l:'Link (optional — khali ho to @username se khud ban jata hai)',v:c.url,ph:'https://www.tiktok.com/@…'}],
-    x:isNew?[]:[{l:'Hatao',c:'bad',go:()=>{if(!confirm(c.name+' ko competitors se hatana hai?'))return;upd(x.path+'/ops/comp/'+c.id,{removed:true,removedAt:Date.now(),removedBy:ME.id});closeSheet();toast('Hata diya');}}],save:isNew?'Add karo':'Save',
-    go:v=>{const y=x||accByKey(v.acc);if(!y||!canComp(y)){toast('Is account par competitor add karne ki ijazat nahi',1);return false;}
-      let nm=String(v.name||'').replace(/\s/g,'').replace(/^https?:\/\/(www\.)?tiktok\.com\//i,'').split(/[/?#]/)[0];
-      if(!nm||nm==='@'){toast('Username daalo',1);return false;}if(!nm.startsWith('@'))nm='@'+nm;nm=nm.slice(0,40);
-      const url=String(v.url||'').trim();if(url&&!safeUrl(url)){toast('Link https:// se shuru ho',1);return false;}
-      if(comps(y).some(q=>q.id!==c.id&&String(q.name).toLowerCase()===nm.toLowerCase())){toast(nm+' pehle se is account ke competitors mein hai',1);return false;}
-      const o={name:nm,note:String(v.note||'').slice(0,1000)||null,url:url?safeUrl(url):null,at:TODAY};
-      if(isNew){o.created=Date.now();o.by=ME.id;put(y.path+'/ops/comp/'+uid('k'),o);}else{o.editBy=ME.id;upd(y.path+'/ops/comp/'+c.id,o);}
-      toast('✓ '+nm+(isNew?' add ho gaya':' save'));}});}
 V.grow=()=>postSection('grow');
 function weekChart(x,k){
   const t=tgtOf(x),wk=DAYS.slice(-7),vals=wk.map(d=>postsOn(d,x.key)),mx=Math.max(t,...vals,1)*1.25;
@@ -1075,7 +1156,7 @@ function treeHtml(m,k,root){const n=m.nodes[k],ch=kids(m,k),closed=COL.has(m.id+
   return `<div><div class="tn ${root?'root':''}" data-a="nodeEdit" data-v="${esc(k)}">${ch.length?`<span class="tg" data-a="nodeTog" data-v="${esc(k)}">${closed?'▶':'▼'}</span>`:'<span class="tg">•</span>'}
     <span style="${n.b?'font-weight:800;':''}${n.i?'font-style:italic;':''}white-space:pre-wrap">${esc(n.t||' ')}</span>${ch.length&&closed?`<span class="chip">${ch.length}</span>`:''}</div>
     ${ch.length&&!closed?`<div class="tch">${ch.map(c=>treeHtml(m,c)).join('')}</div>`:''}</div>`;}
-V.map=()=>{
+V.map=()=>{mapsOn();
   const m=MAPID&&maps().find(x=>x.id===MAPID);
   if(!m){MAPID=null;const l=maps();return `<div class="between"><div><h2>🧠 Business structure</h2><div class="sub">Purane system ke mind maps — dono jagah ek hi data</div></div><button class="btn pri" data-a="mapNew">＋ Naya map</button></div>
     <div class="grid c2 sec">${l.map(x=>`<div class="card tile" data-a="mapOpen" data-v="${esc(x.id)}"><span class="ic">🧠</span><div style="flex:1"><b>${esc(x.name)}</b><div class="sub">${Object.keys(x.nodes||{}).length} nodes</div></div><span>›</span></div>`).join('')||(fbReady?empty('Abhi koi map nahi'):empty('Load ho raha hai…'))}</div>`;}
@@ -1374,16 +1455,86 @@ function linkHtml(){const ms=members(),L=accounts().filter(liveAcc),mk=ms.filter
    +(un.length?sec('❔ Kisi ko nahi diye gaye accounts',`<span class="chip">${un.length}</span>`,`<div class="ppills" style="justify-content:flex-start">${un.map(x=>`<span class="pp a">${CAT[catOf(x)][0]} ${esc(accTitle(x))}</span>`).join('')}</div>`):'');}
 V.vid=()=>{if(!isAdm()){VIEW='home';return V.home();}
   const q=upVids(null),late=q.filter(isLate).length,bk=backVids(null),S=members().map(m=>mkSum(m.id)),ml=S.reduce((s,x)=>s+Math.max(0,x.t-x.n)+x.c,0),dn=DVID(TODAY).length,mk=members().filter((m,i)=>S[i].t||S[i].c||S[i].b||S[i].q);
-  const tabs=[['up','📤 Upload · '+q.length],['make','🎬 Banana · '+ml],['link','🔗 Links'],['hist','🗂 History']];
+  const tabs=[['up','📤 Upload · '+q.length],['make','🎬 Banana · '+ml],['comp','🥊 Research'],['link','🔗 Links'],['hist','🗂 History']];
   return hero('vid','Banane wala → Uploader → TikTok. Har video kahan ruki hai, yahan dikhta hai.',[[ml,'Banani baqi',ml?'#fbbf24':''],[q.length,'Upload queue'+(late?` · ${late} late`:''),late?'#f87171':''],[bk.length,'Wapas aayi',bk.length?'#f87171':''],[dn,'Aaj post ho gayin','#4ade80']])
    +`<div class="seg2 sec">${tabs.map(([k,t])=>`<button data-a="vidTab" data-v="${k}" class="${VT===k?'on':''}">${t}</button>`).join('')}</div>`
-   +(VT==='link'?linkHtml():VT==='hist'?`<div class="sec">${histHtml(()=>true)}</div>`:VT==='make'?((bk.length?sec('↩ Wapas aayi','',`<div class="grid c2">${bk.map(mkCard).join('')}</div>`):'')+(mk.map(m=>`<div class="vwho">🎬 ${esc(m.name)}</div>${mkLists(m.id)}`).join('')||`<div class="sec">${empty('Pehle 🔗 Links mein kisi ko accounts do')}</div>`)):upQueue(null))
-   +`<button class="fab" data-a="vidPick">🎬 Video submit</button>`;};
+   +(VT==='comp'?compAdm():VT==='link'?linkHtml():VT==='hist'?`<div class="sec">${histHtml(()=>true)}</div>`:VT==='make'?((bk.length?sec('↩ Wapas aayi','',`<div class="grid c2">${bk.map(mkCard).join('')}</div>`):'')+(mk.map(m=>`<div class="vwho">🎬 ${esc(m.name)}</div>${mkLists(m.id)}`).join('')||`<div class="sec">${empty('Pehle 🔗 Links mein kisi ko accounts do')}</div>`)):upQueue(null))
+   +(VT==='comp'?'<button class="fab" data-a="compNew">＋ Competitor</button>':'<button class="fab" data-a="vidPick">🎬 Video submit</button>');};
 // Home par chhota hissa
 function pipeHome(){let h='';
   if(isUp()){const l=upVids(ME.id).filter(v=>v.day<=TODAY||isLate(v)).sort((a,b)=>dueMs(a)-dueMs(b));h+=sec('📤 Aaj upload karni hain',`<button class="btn sm pri" data-a="go" data-v="up">Sab (${l.length})</button>`,l.length?`<div class="grid c2">${l.slice(0,2).map(upCard).join('')}</div>`:empty('🎉 Koi video upload karni baqi nahi'));}
   if(isMk()){const s=mkSum(ME.id);h+=sec('🎬 Aaj videos banani hain','<button class="btn sm pri" data-a="go" data-v="make">Kholo</button>',`<div class="grid k4">${kpi('🎯 Aaj ka target',s.n+'/'+s.t,'',s.t&&s.n>=s.t?'#4ade80':'')}${kpi('🎮 Campaign videos',s.c,'banani baqi',s.c?'#fbbf24':'')}${kpi('↩ Wapas aayi',s.b,'',s.b?'#f87171':'')}${kpi('📤 Queue mein',s.q)}</div>`);}
   return h;}
+// ═════════ RESEARCH: Uploader roz competitors add karta hai → Creator un se ideas leta hai ═════════
+// Naye khane (purane record bhi chalte hain): fol = followers, freq = kitna post karta hai, best = sab se achhi video ka link, used = idea use hua
+const FREQ={daily:['🔥 Roz post karta hai',3],week:['📆 Hafte mein 3 se 5',2],rare:['💤 Kabhi kabhi',1]};
+const compTgt=()=>{const t=CFG().compTgt;return t==null?3:+t||0;};
+const compDay=c=>c.created?ymd(new Date(+c.created)):(c.at||'');
+const compRows=()=>vc().comp||(VC.comp=accounts().filter(liveAcc).flatMap(x=>comps(x).map(c=>({x,c}))));
+// Ek hi competitor kai accounts par daala ho to roz ki ginti mein ek hi dafa
+const compBy=(id,d)=>{const s=new Set();return compRows().filter(r=>r.c.by===id&&compDay(r.c)===(d||TODAY)&&!s.has(String(r.c.name).toLowerCase())&&s.add(String(r.c.name).toLowerCase()));};
+const isUpM=m=>!!m&&(+((m.depts||{}).up)>0||accounts().some(x=>liveAcc(x)&&isSplit(x)&&upOf(x)===m.id));
+const compRank=(a,b)=>((+b.c.fol||0)-(+a.c.fol||0))||(((FREQ[b.c.freq]||[0,0])[1])-((FREQ[a.c.freq]||[0,0])[1]))||((+b.c.created||0)-(+a.c.created||0));
+const parseCount=s=>{const m=String(s||'').replace(/,/g,'').trim().match(/^(\d+(?:\.\d+)?)\s*([kmb])?$/i);return m?Math.round(+m[1]*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1)):0;};
+const nicheOf=x=>x.o.niche||'';
+function compCard(x,c,showAcc,rank){const u=compUrl(c),b=safeUrl(c.best),can=canComp(x),f=FREQ[c.freq],mine=isAdm()||c.by===ME.id,K=`data-k="${x.key}" data-id="${esc(c.id)}"`;
+  return `<div class="card rc ${rank===0?'top':''}"><div class="between" style="align-items:flex-start"><div class="row" style="min-width:0;gap:12px"><div class="rk">${rank===0?'👑':rank>0?rank+1:esc(ini(c.name))}</div><div style="min-width:0"><b style="font-size:15px;word-break:break-all">${esc(c.name)}</b>
+    <div class="sub">${showAcc?esc(accTitle(x))+' · ':''}${compDay(c)===TODAY?'<span style="color:#4ade80">Aaj add hua</span>':esc(dayFull(compDay(c)))}${mine&&c.by?' · '+esc(mName(c.by)):''}</div></div></div>
+    <div style="text-align:right;flex:none"><b class="num" style="font-size:19px">${+c.fol?fmt(c.fol):'—'}</b><div class="sub" style="font-size:10.5px">followers</div></div></div>
+   ${f||c.used?`<div class="ppills" style="justify-content:flex-start;margin-top:10px">${f?`<span class="pp ${c.freq==='daily'?'g':c.freq==='week'?'a':''}" style="font-size:11px">${f[0]}</span>`:''}${c.used?'<span class="pp g" style="font-size:11px">✓ Idea use hua</span>':''}</div>`:''}
+   ${c.note?`<div class="vcap" style="color:var(--t2)">💡 ${esc(c.note)}</div>`:''}
+   <div class="row" style="margin-top:12px;flex-wrap:wrap">${b?`<a class="btn sm pri" style="text-decoration:none" href="${esc(b)}" target="_blank" rel="noopener noreferrer">▶ Best video</a>`:''}${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Profile</a>`:''}
+    ${canMng(x)?`<button class="btn sm ${c.used?'ok':''}" data-a="compUse" ${K}>${c.used?'✓ Use hua':'💡 Idea le liya'}</button>`:''}${can?`<button class="btn sm ghost" style="margin-left:auto" data-a="compEdit" ${K} title="Edit / hatao">✏️</button>`:''}</div></div>`;}
+// Roz ka target: khane bharte jao
+function compSlots(id){const t=compTgt(),l=compBy(id),n=l.length,wk=DAYS.slice(-7);if(!t)return '';
+  return `<div class="card rs ${n>=t?'ok':''}"><div class="between"><div><b style="font-size:16px">${n>=t?'🎉 Aaj ki research poori':`🥊 Aaj ${t-n} competitor aur add karo`}</b><div class="sub">Apni niche ke bare aur roz post karne wale accounts dhoondo</div></div><b class="num" style="font-size:24px;color:${n>=t?'#4ade80':'#fbbf24'}">${n}/${t}</b></div>
+   <div class="rsl">${Array.from({length:Math.max(t,Math.min(n,6))},(_,i)=>l[i]?`<div class="on"><b>✓</b><span>${esc(l[i].c.name)}</span></div>`:`<button data-a="compNew"><b>＋</b><span>Add karo</span></button>`).join('')}</div>
+   <div class="rwk">${wk.map(d=>{const k=compBy(id,d).length;return `<span class="${k>=t?'g':k?'a':''}" title="${d}: ${k}/${t}"><i></i>${d===TODAY?'Aaj':new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short'})}</span>`;}).join('')}</div></div>`;}
+let CA='all',CF='big';
+const compAccs=()=>accounts().filter(x=>liveAcc(x)&&(isAdm()||isHeadOf('up')||x.o.owner===ME.id||upOf(x)===ME.id));
+function compBody(){const xs=compAccs(),ks=new Set(xs.map(x=>x.key)),all=compRows().filter(r=>ks.has(r.x.key));if(CA!=='all'&&!ks.has(CA))CA='all';
+  const fl={big:['👑 Sab se bare',()=>true],cons:['🔥 Roz post karne wale',r=>r.c.freq==='daily'],new:['🆕 Aaj ke',r=>compDay(r.c)===TODAY],fresh:['💡 Use nahi hue',r=>!r.c.used]};if(!fl[CF])CF='big';
+  const inA=all.filter(r=>CA==='all'||r.x.key===CA),l=inA.filter(fl[CF][1]).sort(compRank);
+  const top=xs.filter(x=>CA==='all'||x.key===CA).map(x=>({x,l:l.filter(r=>r.x.key===x.key)})).filter(g=>g.l.length).sort((a,b)=>b.l.length-a.l.length),none=xs.filter(x=>!all.some(r=>r.x.key===x.key));
+  return (xs.length>1?`<div class="chips sec"><button data-a="compAcc" data-v="all" class="${CA==='all'?'on':''}">Sab accounts</button>${xs.map(x=>`<button data-a="compAcc" data-v="${x.key}" class="${CA===x.key?'on':''}">${CAT[catOf(x)][0]} ${esc(accTitle(x))} <span class="num" style="opacity:.6">${all.filter(r=>r.x.key===x.key).length}</span></button>`).join('')}</div>`:'')
+   +`<div class="chips" style="margin-top:10px">${Object.keys(fl).map(k=>`<button data-a="compF" data-v="${k}" class="${CF===k?'on':''}">${fl[k][0]} <span class="num" style="opacity:.6">${inA.filter(fl[k][1]).length}</span></button>`).join('')}</div>`
+   +(top.map(g=>{const show=CA==='all'?g.l.slice(0,3):g.l;return sec(`${CAT[catOf(g.x)][0]} ${esc(accTitle(g.x))}${nicheOf(g.x)?' · '+esc(nicheOf(g.x)):''}`,g.l.length>show.length?`<button class="btn sm" data-a="compAcc" data-v="${g.x.key}">Sab ${g.l.length}</button>`:`<span class="chip">${g.l.length}</span>`,`<div class="grid c2">${show.map((r,i)=>compCard(r.x,r.c,false,CF==='big'&&+r.c.fol?i:-1)).join('')}</div>`);}).join('')||`<div class="sec">${empty(all.length?'Is filter mein koi competitor nahi':'Abhi koi competitor add nahi hua')}</div>`)
+   +(CA==='all'&&none.length&&xs.some(canComp)?sec('⚠️ In accounts ka koi competitor nahi','',`<div class="row" style="flex-wrap:wrap">${none.filter(canComp).map(x=>`<button class="btn sm" data-a="compNew" data-k="${x.key}">＋ ${esc(accTitle(x))}</button>`).join('')}</div>`):'');}
+V.comp=()=>{const up=isUp(),ks=new Set(compAccs().map(x=>x.key)),all=compRows().filter(r=>ks.has(r.x.key));
+  return hero('comp',up?'Roz bare aur consistent accounts dhoondo. Banane wala inhi se ideas lega.':'Aap ki niche ke sab se bare accounts. Dekho wo kya bana rahe hain, phir us se behtar banao.',[[all.length,'Kul competitors'],[all.filter(r=>+r.c.fol>=1e5).length,'100K+ wale','#fbbf24'],[all.filter(r=>r.c.freq==='daily').length,'Roz post karne wale','#4ade80'],[all.filter(r=>compDay(r.c)===TODAY).length,'Aaj naye']])
+   +(up&&isUpM(member(ME.id))?`<div class="sec">${compSlots(ME.id)}</div>`:'')+compBody()+(compAccs().some(canComp)?'<button class="fab" data-a="compNew">＋ Competitor</button>':'');};
+// Admin: Videos → Research
+function compAdm(){const t=compTgt(),ups=members().filter(isUpM);
+  return sec('📤 Uploaders ki aaj ki research',`<button class="btn sm" data-a="compTgtSet">🎯 Roz ${t||'band'}</button>`,ups.length&&t?`<div class="grid c2">${ups.map(m=>`<div class="vwm"><b>${esc(m.name)}</b>${compSlots(m.id).replace(/<button data-a="compNew">[\s\S]*?<\/button>/g,'<div><b>·</b><span>Baqi</span></div>')}</div>`).join('')}</div>`:empty(t?'Abhi koi uploader nahi':'Roz ka target band hai'))+compBody();}
+function compHome(){let h='';
+  if(isUp()&&compTgt()&&isUpM(member(ME.id)))h+=sec('🥊 Competitor research','<button class="btn sm" data-a="go" data-v="comp">Kholo</button>',compSlots(ME.id));
+  if(isMk()){const l=compRows().filter(r=>r.x.o.owner===ME.id&&!r.c.used&&daysTo(compDay(r.c)||'2000-01-01')>=-2).sort(compRank).slice(0,2);if(l.length)h+=sec('💡 Naye ideas','<button class="btn sm" data-a="go" data-v="comp">Sab dekho</button>',`<div class="grid c2">${l.map(r=>compCard(r.x,r.c,true)).join('')}</div>`);}
+  return h;}
+function compForm(x,c,k){const isNew=!c;c=c||{};
+  const pool=(k==='grow'?growAccs():k==='mon'?monAccs():k==='all'?compAccs():[]).filter(canComp);
+  if(!x&&!pool.length){toast('Aap ke paas koi account nahi',1);return;}
+  // Jis account par sab se kam competitors hain wo pehle
+  pool.sort((a,b)=>comps(a).length-comps(b).length);const many=pool.length>1;if(!x&&!many)x=pool[0];
+  const save=v=>{const y=v.acc?accByKey(v.acc):x;if(!y||!canComp(y)){toast('Is account par competitor add karne ki ijazat nahi',1);return false;}
+    const raw=String(v.name||'').replace(/\s/g,'');let nm=raw.replace(/^(https?:\/\/)?(www\.|m\.)?tiktok\.com\//i,'').split(/[/?#]/)[0];if(nm&&!nm.startsWith('@'))nm='@'+nm;
+    if(nm!==c.name&&!/^@[\w.]{2,30}$/.test(nm)){toast('Competitor ka @username ya us ki TikTok profile ka link daalo',1);return false;}
+    let best=v.best;if(!best&&/tiktok\.com\/.+\/video\/\d+/i.test(raw))best=raw.startsWith('http')?raw:'https://'+raw;
+    best=ttUrl(best);if(best===null){toast('Best video ka TikTok link sahi nahi',1);return false;}
+    const fol=parseCount(v.fol);if(v.fol&&!fol){toast('Followers aise likho: 250K ya 1.2M',1);return false;}
+    if(isNew&&(!fol||!v.freq)){toast('Followers aur kitna post karta hai, dono batao',1);return false;}
+    if(isNew&&v.note.length<8){toast('Likho ke wo kis tarah ka content banata hai',1);return false;}
+    if(comps(y).some(q=>q.id!==c.id&&String(q.name).toLowerCase()===nm.toLowerCase())){toast(nm+' is account mein pehle se hai',1);return false;}
+    const o={name:nm,note:v.note.slice(0,1000)||null,fol:fol||null,freq:v.freq||null,best:best||null};
+    if(isNew){Object.keys(o).forEach(q=>o[q]==null&&delete o[q]);put(y.path+'/ops/comp/'+uid('k'),{...o,at:TODAY,created:nowMs(),by:ME.id});}else upd(y.path+'/ops/comp/'+c.id,{...o,editBy:ME.id});
+    const n=compBy(ME.id).length,t=compTgt();toast(isNew&&isUp()&&t?(n===t?'🎉 Aaj ki research poori!':`✓ ${nm} · aaj ${n}/${t}`):'✓ '+nm+' save');return true;};
+  form({title:isNew?'🥊 Naya competitor':'🥊 '+esc(c.name),sub:x?'Account: '+esc(accNm(x))+(nicheOf(x)?' · '+esc(nicheOf(x)):''):'Jis account ki niche ka hai wo chuno',
+    f:[...(x?[]:[{k:'acc',l:'Hamara account',t:'select',o:pool.map(y=>[y.key,accTitle(y)+(nicheOf(y)?' · '+nicheOf(y):'')])}]),
+      {k:'name',l:'@username ya TikTok link',v:c.name,ph:'@username'},
+      {t:'row',f:[{k:'fol',l:'👥 Followers',v:+c.fol?fmt(c.fol):'',ph:'250K'},{k:'freq',l:'🔥 Kitna post karta hai',t:'select',o:[['','Chuno'],...Object.keys(FREQ).map(q=>[q,FREQ[q][0]])],v:c.freq||''}]},
+      {k:'note',l:'💡 Kis tarah ka content banata hai',t:'area',v:c.note,ph:'e.g. 3D body videos, pehle 2 second mein sawal, 20 sec lambi'},
+      {k:'best',l:'▶ Us ki sab se achhi video ka link (optional)',v:c.best,ph:'https://www.tiktok.com/@…/video/…'}],
+    x:isNew?[{l:'Save + agla',go:()=>{const v=formVals();if(save(v)){const y=v.acc?null:x;compForm(y,null,k||'all');}}}]:[{l:'Hatao',c:'bad',go:()=>{if(!confirm(c.name+' ko competitors se hatana hai?'))return;upd(x.path+'/ops/comp/'+c.id,{removed:true,removedAt:Date.now(),removedBy:ME.id});closeSheet();toast('Hata diya');}}],
+    save:'✓ Save',go:save});}
 // Account par: post ka counter ya (agar uploader alag hai) video submit
 function postCtl(x){const n=postsToday(x.key);
   if(mkOnly(x))return `<button class="btn sm pri" data-a="vidAdd" data-k="${x.key}">🎬 Video submit</button>`;
@@ -1412,6 +1563,7 @@ function mStat(m){
     if(r.notgt)add('a','🎯','Aaj ka post target set nahi','Manager/Admin 🎯 se set kare');
     else if(i.tgt>0&&i.posts<i.tgt)add(eve?'r':'a','📤',`Posts ${i.posts}/${i.tgt}`,`${i.tgt-i.posts} baqi`);
     if(behind.length)add(eve?'r':'a','📱',`${behind.length}/${accs.length} account target se peeche`,behind.slice(0,4).map(x=>`${accTitle(x)} ${wkN(x)}/${tgtOf(x)}`).join(' · '));
+    if(compTgt()&&isUpM(m)){const cn=compBy(m.id).length;if(cn<compTgt())add(eve?'r':'a','🥊',`Competitor research ${cn}/${compTgt()}`);}
     if(tLate.length)add('r','📌',tLate.length+' task deadline guzar gayi',tLate.slice(0,3).map(t=>t.text).join(' · '));
     if(tOpen.length)add(eve?'r':'a','✅',tOpen.length+' task baqi',tOpen.slice(0,3).map(t=>t.text).join(' · '));
     if(rt.length&&rtD<rt.length)add(eve?'r':'a','📋',`Checklist ${rtD}/${rt.length}`);
@@ -1543,6 +1695,7 @@ V.set=()=>`<h2>⚙️ Settings</h2>
     return `<div class="card" style="border-left:3px solid ${D.c}"><div class="between"><div class="row"><span style="font-size:22px">${D.ic}</span><div><b>${esc(D.n)}</b><div class="sub">${esc(D.d||'')}</div><div class="sub">⭐ Manager: ${hd.length?esc(hd.join(', ')):'— (Team mein member Edit karke banao)'} · ${n} members</div></div></div>${D.custom?`<button class="btn sm ghost" data-a="deptEdit" data-v="${k}">✏️</button>`:''}</div>
     <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="routEdit" data-v="${k}">📋 Roz ke kaam</button><button class="btn sm ${ap?'ok':''}" data-a="apTog" data-v="${k}">${ap?'✓ Manager approval ON':'Manager approval OFF'}</button><button class="btn sm ${on?'ok':''}" data-a="deptTog" data-v="${k}" style="margin-left:auto">${on?'✓ Chalu':'Band'}</button></div></div>`;}).join('')}</div>`)}
   ${sec('💼 Payment rules','',`<div class="card between"><div><b>Time, late, target, chhutti, bonus</b><div class="sub">⏰ ${esc(PCFG().start)} · grace ${PCFG().grace} min · har ${PCFG().lates||'—'} late = ½ din · bonus ${PCFG().bonusOn?'ON':'band'}</div></div><button class="btn sm" data-a="payRules">Badlo</button></div>`)}
+  ${sec('⚡ Speed aur sync','',`<div class="card between"><div><b>Speed check</b><div class="sub">Server kitna tez hai, data kab aaya, kitne save baqi hain</div></div><button class="btn sm" data-a="speed">Dekho</button></div>`)}
   ${sec('🔐 Security','',`<div class="card"><div class="between"><div><b>Admin PIN badlo</b><div class="sub">Sirf is app ka PIN. PIN code mein nahi, hash ki shakal mein save hota hai.</div></div><button class="btn sm" data-a="adminPin">Badlo</button></div></div>`)}
   ${sec('📦 Baqi','',`<div class="list"><a class="card between" href="./index.html" style="color:inherit;text-decoration:none"><div><b>Purana system</b><div class="sub">Editors, payments, captions waghera — wahin hain</div></div><span>↗</span></a>
     <div class="card between"><div><b>Logout</b><div class="sub">Is device se bahar</div></div><button class="btn sm bad" data-a="logout">Logout</button></div></div>`)}`;
@@ -1572,7 +1725,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='shf')return;e.pre
 const memOpts=(none)=>[...(none?[['','— Koi nahi —']]:[]),...members().map(m=>[m.id,m.name])];
 
 // ═════════ ACTIONS ═════════
-const A={};
+const A={};A_LATER.forEach(f=>f());
 A.memOpen=memOpenA; A.ccF=d=>{CCF=d.v;render();};
 A.go=d=>{VIEW=d.v;if(d.v in OPEN)OPEN[d.v]=d.k||null;closeSheet();render();scrollTo(0,0);};
 // ── Phone sections ──
@@ -1580,6 +1733,10 @@ A.open=d=>{OPEN[d.v]=d.k;render();scrollTo(0,0);};
 A.back=d=>{OPEN[d.v]=null;render();scrollTo(0,0);};
 A.fSec=d=>{F[d.s]=d.v;render();};
 A.compAdd=d=>{const x=d&&d.k?accByKey(d.k):null;if(x&&!canComp(x))return;compForm(x,null,d&&d.v);};
+A.compNew=d=>{const x=d&&d.k?accByKey(d.k):CA!=='all'&&VIEW!=='home'?accByKey(CA):null;compForm(x&&canComp(x)?x:null,null,'all');};
+A.compAcc=d=>{CA=d.v;render();}; A.compF=d=>{CF=d.v;render();};
+A.compUse=d=>{const x=accByKey(d.k);if(!x||!canMng(x))return;const c=comps(x).find(q=>q.id===d.id);if(!c)return;put(x.path+'/ops/comp/'+c.id+'/used',c.used?null:{by:ME.id,at:nowMs()});toast(c.used?'↩ Wapas':'💡 Idea le liya');};
+A.compTgtSet=()=>{if(!isAdm())return;form({title:'🎯 Roz kitne competitors',sub:'Har uploader ko roz itne naye competitors add karne honge. 0 = band.',f:[{k:'t',l:'Roz ka target',t:'num',v:compTgt()}],go:v=>{if(v.t>10){toast('10 tak rakho',1);return false;}put('work/ops/config/compTgt',v.t);toast('✓ Save');}});};
 A.compEdit=d=>{const x=accByKey(d.k);if(!x||!canComp(x))return;const c=comps(x).find(q=>q.id===d.id);if(c)compForm(x,c);};
 A.setTgt=d=>{const x=accByKey(d.k);if(!x||!canMng(x))return;const v=+d.v,tt=taskTgt(x.key);put(x.path+'/ops/target',v);
   toast(tt>v?`🎯 Target ${v} save — lekin aaj ka task ${tt} maangta hai, is liye aaj ${tt} hi dikhega`:'🎯 Roz ka target: '+v+' '+uL(x,v)+'/din');};
@@ -1619,7 +1776,7 @@ A.attTog=d=>{const ym=d.y||PAYM;if(!canAtt(d.m))return;const p=`work/ops/att/${y
 // ── Check-in, target, approval ──
 A.checkin=()=>{const m=member(ME.id);if(!m)return;const p=`work/ops/md/${YM}/${ME.id}/${DD}`;if(getIn(R,(p+'/ci').split('/')))return;const t=+m.tgt||0;
   setIn(R,(p+'/ci').split('/'),nowMs());setIn(R,(p+'/t').split('/'),t);cacheSave();draw();
-  send(()=>db.ref(p).update({ci:firebase.database.ServerValue.TIMESTAMP,t}));const lm=lateBy(nowMs());toast(lm>+PCFG().grace?`✓ Check-in · ${lm} min late`:'✓ Check-in — waqt par 👍');};
+  op('upd',p,{ci:NET?SV_TS:Math.round(nowMs()),t});const lm=lateBy(nowMs());toast(lm>+PCFG().grace?`✓ Check-in · ${lm} min late`:'✓ Check-in — waqt par 👍');};
 function mdInc(w,n){if(w&&w!=='admin'&&member(w))inc(`work/ops/md/${YM}/${w}/${DD}/p`,n);}
 A.tgtSet=d=>{const m=member(d.m);if(!m||!canAtt(m.id))return;const rec=mdOf(YM,m.id,+TODAY.slice(8));
   form({title:'🎯 Target — '+esc(m.name),sub:'Kitni posts karni hain. Target poora + check-in = poora din haazir.',
@@ -1771,13 +1928,13 @@ A.accEdit=d=>{const x=accByKey(d.k);if(!x)return;const a=x.a,canSee=isAdm()||x.o
       ...(canName?[{t:'row',f:[{k:'tgt',l:'🎯 Roz ka target (0 = default '+(a.monetized?1:2)+')',t:'num',v:+x.o.target||0},{k:'unit',l:'Unit',t:'select',o:Object.keys(UNITS).map(u=>[u,UNITS[u][1]+' / din']),v:unitOf(x)}]}]:[]),
       {t:'row',f:[{k:'owner',l:'Kaun chalata hai',t:'select',o:memOpts(true),v:x.o.owner||''},{k:'mobile',l:'📱 Mobile',t:'select',o:mobOpts(),v:mobName(a.mobile)?a.mobile:''}]},
       {k:'grow',l:'📈 Growth',t:'check',v:x.grow},{k:'gaming',l:'🎮 Gaming campaigns',t:'check',v:x.gaming},{k:'monetized',l:'💰 Monetized',t:'check',v:!!a.monetized},{k:'dead',l:'⏸ Band (ban / warm-up / masla)',t:'check',v:x.dead},
-      ...(canName?[{t:'row',f:[{k:'up',l:'📤 Kaun upload karega',t:'select',o:[['','— Creator wala uploader —'],...members().map(m=>[m.id,m.name])],v:x.o.up||''},{k:'times',l:'🕒 Roz ke upload time',v:x.o.times||'',ph:'6pm, 9pm'}]}]:[]),
+      ...(canName?[{t:'row',f:[{k:'up',l:'📤 Kaun upload karega',t:'select',o:[['','— Creator wala uploader —'],...members().map(m=>[m.id,m.name])],v:x.o.up||''},{k:'times',l:'🕒 Roz ke upload time',v:x.o.times||'',ph:'6pm, 9pm'}]},{k:'niche',l:'🎯 Niche (uploader isi ke competitors dhoondega)',v:x.o.niche||'',ph:'e.g. Self care, Free Fire'}]:[]),
       {k:'note',l:'Note',t:'area',v:x.o.note||'',ph:'Password issue, niche, waghera'}],
     x:isAdm()&&!x.sale?[{l:'💸 Sale par daalo',go:()=>{closeSheet();A.saleEdit({k:x.key});}}]:[],
     go:v=>{if(!canName){toast('Sirf account ka owner, manager ya Admin isay badal sakta hai',1);return false;}
       const o={followers:v.followers,views30:v.views30,monetized:v.monetized,'ops/owner':v.owner||null,mobile:v.mobile||null,'ops/grow':v.grow,'ops/gaming':v.gaming,'ops/note':v.note||null};
       // Naam badalna: sirf name/label badalte hain — account ki key (uk_3) wahi rehti hai, is liye tasks, campaigns, posts history sab jure rehte hain
-      if(canName){o['ops/up']=v.up||null;o['ops/times']=parseTimes(v.times).join(', ')||null;o['ops/target']=v.tgt>0?Math.min(50,v.tgt):null;o['ops/unit']=v.unit&&v.unit!=='video'?v.unit:null;o['ops/label']=String(v.label||'').trim().slice(0,40)||null;
+      if(canName){o['ops/niche']=String(v.niche||'').slice(0,40)||null;o['ops/up']=v.up||null;o['ops/times']=parseTimes(v.times).join(', ')||null;o['ops/target']=v.tgt>0?Math.min(50,v.tgt):null;o['ops/unit']=v.unit&&v.unit!=='video'?v.unit:null;o['ops/label']=String(v.label||'').trim().slice(0,40)||null;
         let nm=String(v.name||'').replace(/\s/g,'');if(!nm){toast('Username khali nahi ho sakta',1);return false;}if(nm!==String(a.name).replace(/\s/g,'')&&!nm.startsWith('@'))nm='@'+nm;if(nm===String(a.name).replace(/\s/g,''))nm=a.name;
         if(nm!==a.name){if(accounts().some(y=>y.key!==x.key&&String(y.a.name).toLowerCase()===nm.toLowerCase())){toast(nm+' pehle se kisi aur account ka hai',1);return false;}
           if(!confirm(`Username ${a.name} → ${nm} karna hai?\n(Tasks, campaigns aur posting history isi account ke saath rahegi. Purane system mein bhi naya username dikhega.)`))return false;
@@ -2015,8 +2172,12 @@ async function tryLogin(){
   try{
     if(L.role==='admin'){
       let h=CFG().adminHash;
-      if(!h){msg.textContent='Pehli dafa — server check ho raha hai…';await waitFb();
-        h=(await db.ref('work/ops/config/adminHash').once('value')).val();
+      const H1=await H('admin:'+pin);
+      // Sahi PIN = foran andar. Device par hash na ho, ya PIN kisi aur device se badla ho, to hi server se poocho.
+      if(h===H1)return enter({role:'admin',id:'admin'});
+      if(h&&(CFGOK||!NET))return bad();
+      {h=null;msg.textContent='⏳ Khul raha hai…';if(!await Promise.race([waitFb().then(()=>1),new Promise(r=>setTimeout(r,20000))]))return bad(navigator.onLine===false?'📡 Net nahi hai. Is device par pehli dafa net zaroori hai':'📡 Net slow hai, dobara PIN daalo');
+        const hs=await Promise.race([db.ref('work/ops/config/adminHash').once('value'),new Promise(r=>setTimeout(r,20000))]);if(!hs)return bad('📡 Net slow hai, dobara PIN daalo');h=hs.val();
         if(!h){const old=(await db.ref('j2a_db/finance/adminPin').once('value')).val();   // purane system ka PIN ek dafa use hota hai
           if(old&&String(old)===pin){put('work/ops/config/adminHash',await H('admin:'+pin));return enter({role:'admin',id:'admin'});}return bad();}}
       return (await H('admin:'+pin))===h?enter({role:'admin',id:'admin'}):bad();
