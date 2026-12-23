@@ -411,6 +411,19 @@ nav button.on svg{color:#a99cff;filter:drop-shadow(0 0 8px #7c6cffaa)}
 .sgr input:checked+i{background:linear-gradient(135deg,#8b7cff,#6d4dff);border-color:transparent;color:#fff}.sgr input:focus-visible+i{outline:2px solid #a78bfa}
 /* video stock */
 .bx{display:flex;align-items:center;gap:15px}.bx>div:last-child{flex:1;min-width:0}.bxv{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff0d}.bxv>div{flex:1;min-width:0}.bxv .one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* accounts: qismon ke tile (yahi filter bhi hain) */
+.cts{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:10px;margin-top:18px;position:relative}
+.ct{position:relative;overflow:hidden;text-align:left;padding:14px;border-radius:20px;border:1px solid #ffffff12;background:linear-gradient(180deg,#ffffff0d,#ffffff05);transition:transform .14s,border-color .14s,background .14s}
+.ct:hover{border-color:color-mix(in srgb,var(--hc) 45%,transparent)}.ct:active{transform:scale(.97)}
+.ct.on{border-color:color-mix(in srgb,var(--hc) 75%,transparent);background:radial-gradient(190px 120px at 0 0,color-mix(in srgb,var(--hc) 38%,transparent),transparent 78%),linear-gradient(180deg,#ffffff12,#ffffff06);box-shadow:inset 0 1px 0 #ffffff24,0 14px 30px -20px var(--hc)}
+.ctt{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--t2)}.ct.on .ctt{color:#fff}.ctt i{font-style:normal;font-size:11px;font-weight:800;color:var(--t3)}
+.ct>b{display:block;font-size:26px;font-weight:900;letter-spacing:-.8px;margin:9px 0 8px;line-height:1}.ct>b small{font-size:14px;color:var(--t3);letter-spacing:0}
+.ct .bar{height:5px}.ct .bar i{background:var(--hc)}
+/* halka: scroll aur khulna tez */
+html{background:var(--bg)}body{background:none}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 520px at 85% -8%,#7c6cff24,transparent 62%),radial-gradient(700px 480px at -8% 30%,#38bdf812,transparent 60%),var(--bg)}
+.scr{content-visibility:auto;contain-intrinsic-size:auto 262px}.scr .ring circle{filter:none!important}
+.scr .ring{filter:none}.scr .pav{background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 88%,#fff),color-mix(in srgb,var(--pc) 55%,#000));text-shadow:0 1px 6px #0006}
+.dk2 span em{font-style:normal;opacity:.75}
 /* mobile app */
 html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%}button,a,.card,.pick,label{touch-action:manipulation}nav,header,.btn,.seg2,.chips,.plan,.ph{-webkit-user-select:none;user-select:none}
 .sh{overscroll-behavior:contain}
@@ -916,27 +929,41 @@ let AT='day';
 const myAccs=()=>accounts().filter(x=>liveAcc(x)&&(isAdm()||x.o.owner===ME.id||upOf(x)===ME.id||canMng(x)||isHeadOf('up')));
 const canTgt=x=>isAdm()||(canMng(x)&&x.o.owner!==ME.id);           // apna target khud koi kam nahi kar sakta (salary is se jurri hai)
 const pips=(n,t,c)=>t>0?`<div class="pips">${t<=10?Array.from({length:t},(_,i)=>`<i ${i<n?`style="background:${c};box-shadow:0 0 8px ${c}99"`:''}></i>`).join(''):`<i style="background:linear-gradient(90deg,${c} ${pct(n,t)}%,#ffffff1c ${pct(n,t)}%)"></i>`}</div>`:'';
-function accPhone(x){const C=CAT[catOf(x)],t=wantTgt(x),n=myN(x),ok=t>0&&n>=t,off=!liveAcc(x),adm=isAdm(),need=compNeed(),k=compT(x),mb=adm&&mobName(x.a.mobile),c=ok?'#22c55e':C[2],cu=need&&(adm||upOf(x)===ME.id);
+// Gaming ka hisaab = SIRF campaigns ki videos. Growth / Monetized ka roz ka target yahan nahi ginta.
+const campIx=()=>{const v=vc();if(!v.ac){v.ac={};campaigns().forEach(c=>{if(c.acc&&campAct(c))(v.ac[c.acc]=v.ac[c.acc]||[]).push(c);});}return v.ac;};
+const accCamps=x=>(campIx()[x.key]||[]).filter(c=>isAdm()||canGam()||isHeadOf('up')||campMk(c)===ME.id||upOf(x)===ME.id||c.by===ME.id);
+const inGam=x=>liveAcc(x)&&(catOf(x)==='gaming'||accCamps(x).length>0);
+function campN(x){const cs=accCamps(x),up=!isAdm()&&upOf(x)===ME.id&&x.o.owner!==ME.id;let n=0,t=0;cs.forEach(c=>{const r=+c.req||0;t+=r;n+=up?Math.min(r,+c.posted||0):Math.max(0,r-campLeft(c));});return {cs,n,t,dl:cs.map(c=>c.deadline||'').filter(Boolean).sort()[0]||''};}
+function gamPhone(x){const c=CAT.gaming[2],g=campN(x),ok=g.t>0&&g.n>=g.t,left=g.t-g.n,d=g.dl?daysTo(g.dl):99,dt=catOf(x)==='gaming'?wantTgt(x):0,dn=myN(x);
+  return `<div class="ph" style="--pc:${c}" data-a="open" data-v="acc" data-k="${x.key}">${ok?'<span class="nb g">✓</span>':g.cs.length?`<span class="nb" style="background:${d<=2?'#ef4444':c}">${g.cs.length}</span>`:''}
+  <div class="scr"><div class="isl"><i></i></div>${ring(g.t?pct(g.n,g.t):0,ok?'#22c55e':c,84,`<div class="pav" style="--pc:${c};margin:0;width:62px;height:62px;font-size:20px;box-shadow:none">${esc(ini(accTitle(x)))}</div>`,5)}
+   <div class="pnm">${esc(accTitle(x))}</div><div class="pml">${g.cs.length?g.cs.length+(g.cs.length===1?' campaign':' campaigns'):'Campaign nahi'}</div>
+   <div class="dock">${g.t?`<div class="between" style="align-items:baseline"><b class="num">${g.n}<small>/${g.t}</small></b><span>${ok?'Poori 🎉':left+' baqi'}</span></div>${pips(g.n,g.t,ok?'#22c55e':c)}${g.dl&&!ok?`<div class="dk2"><span>⏳ Deadline</span><b style="font-size:12.5px;color:${d<=2?'#fca5a5':''}">${d===0?'Aaj':d===1?'Kal':esc(dayFull(g.dl))}</b></div>`:''}`:'<b style="font-size:13px;color:#ffffff99">Abhi khali</b>'}
+    ${dt?`<div class="dk2"><span>Roz ki videos</span><b class="num" style="color:${dn>=dt?'#4ade80':''}">${dn}/${dt}</b></div>`:''}</div><div class="hbar"></div></div></div>`;}
+function accPhone(x){const C=CAT[catOf(x)],t=wantTgt(x),n=myN(x),cg=campN(x),ok=t>0&&n>=t,off=!liveAcc(x),adm=isAdm(),need=compNeed(),k=compT(x),mb=adm&&mobName(x.a.mobile),c=ok?'#22c55e':C[2],cu=need&&(adm||upOf(x)===ME.id);
   return `<div class="ph" style="--pc:${C[2]}" data-a="open" data-v="acc" data-k="${x.key}">${ok?'<span class="nb g">✓</span>':''}
   <div class="scr"><div class="isl"><i></i></div>${ring(t?pct(n,t):0,c,84,`<div class="pav" style="--pc:${C[2]};margin:0;width:62px;height:62px;font-size:20px;box-shadow:none">${esc(ini(accTitle(x)))}</div>`,5)}
    <div class="pnm">${esc(accTitle(x))}</div><div class="pml">${mb?esc(mb):C[1]}</div>
    <div class="dock">${off?`<b style="font-size:14px">${x.dead?'⏸ Band':'✓ Bik gaya'}</b>`:adm&&!x.o.owner?'<b style="font-size:13px;color:#fca5a5">Creator chuno</b>':`<div class="between" style="align-items:baseline"><b class="num">${n}${t?`<small>/${t}</small>`:''}</b><span>${ok?'Poora 🎉':t?t-n+' baqi':'aaj'}</span></div>${pips(n,t,c)}`}
-    ${cu&&!off?`<div class="dk2"><span>Competitors</span><b class="num" style="color:${k>=need?'#4ade80':'#fbbf24'}">${k}/${need}</b></div>`:''}</div><div class="hbar"></div></div></div>`;}
+    ${cu&&!off?`<div class="dk2"><span>Competitors</span><b class="num" style="color:${k>=need?'#4ade80':'#fbbf24'}">${k}/${need}</b></div>`:''}${cg.t&&!off?`<div class="dk2"><span>🎮 Campaign</span><b class="num" style="color:${cg.n>=cg.t?'#4ade80':'#c4b5fd'}">${cg.n}/${cg.t}</b></div>`:''}</div><div class="hbar"></div></div></div>`;}
 V.acc=()=>{
   const adm=isAdm();if(OPEN.acc){const x=accByKey(OPEN.acc);if(x&&(adm||myAccs().some(y=>y.key===x.key)))return accDetail(x);OPEN.acc=null;}
   const q=F.q.toLowerCase(),all=adm?accounts():myAccs();
-  const fl={all:['Sab',liveAcc],mon:['💰 Monetized',x=>liveAcc(x)&&catOf(x)==='mon'],grow:['🚀 Growth',x=>liveAcc(x)&&catOf(x)==='grow'],gaming:['🎮 Gaming',x=>liveAcc(x)&&x.gaming]};
+  const fl={all:['Sab',liveAcc],mon:['💰 Monetized',x=>liveAcc(x)&&catOf(x)==='mon'],grow:['🚀 Growth',x=>liveAcc(x)&&catOf(x)==='grow'],gaming:['🎮 Gaming',inGam]};
   if(adm){fl.free=['Khali',x=>liveAcc(x)&&!x.o.owner];fl.off=['⏸ Band',x=>!liveAcc(x)];}
   if(!fl[F.acc])F.acc='all';
-  const keys=Object.keys(fl).filter(k=>k==='all'||k===F.acc||all.some(fl[k][1]));
+  const keys=Object.keys(fl).filter(k=>(k==='free'||k==='off')&&all.some(fl[k][1]));
   const l=all.filter(fl[F.acc][1]).filter(x=>!q||[x.a.name,x.o.label,adm?x.a.email:'',adm?mobName(x.a.mobile):''].some(s=>String(s||'').toLowerCase().includes(q))).sort((a,b)=>(!!b.o.owner-!!a.o.owner)||accTitle(a).localeCompare(accTitle(b)));
-  const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=a=>`<div class="phones">${a.map(accPhone).join('')}</div>`;
+  const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=(a,g)=>`<div class="phones">${a.map(g?gamPhone:accPhone).join('')}</div>`;
+  // Qism ke tile: 💰 aur 🚀 = roz ka target · 🎮 = sirf campaigns
+  const sum=a=>[a.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),a.reduce((s,x)=>s+wantTgt(x),0)],T=['mon','grow','gaming'].map(k=>{const a=all.filter(fl[k][1]),q=k==='gaming'?a.map(campN):0;return [k,a.length,...(q?[q.reduce((s,g)=>s+g.n,0),q.reduce((s,g)=>s+g.t,0)]:sum(a.filter(x=>member(x.o.owner))))];}).filter(r=>r[1]),tiles=T.length>1;
+  const tl=(k,l,c,a,n,t,s)=>`<button class="ct ${F.acc===k?'on':''}" style="--hc:${c}" data-a="fAcc" data-v="${k}"><span class="ctt">${l}<i class="num">${a}</i></span><b class="num">${n}<small>/${t} ${s}</small></b><div class="bar"><i style="width:${pct(n,t)}%${t&&n>=t?';background:#22c55e':''}"></i></div></button>`;
   return `<div class="hero"><div class="between" style="position:relative"><div><h2>Accounts</h2><div class="sub num">${LA.length} accounts</div></div>${adm?'<button class="btn pri" data-a="accAdd">＋ Account</button>':''}</div>
-   ${t?`<div class="between" style="margin-top:16px;position:relative"><b class="num" style="font-size:24px">${n}<span style="font-size:14px;color:var(--t3)">/${t} aaj</span></b><span class="sub">${n>=t?'🎉 Poora':t-n+' baqi'}</span></div><div class="bar" style="margin-top:8px;height:8px"><i class="${n>=t?'ok':''}" style="width:${pct(n,t)}%"></i></div>`:''}</div>
+   ${tiles?`<div class="cts">${tl('all','✨ Sab','#7c6cff',LA.length,n,t,'aaj')}${T.map(([k,a,n2,t2])=>tl(k,CAT[k][0]+' '+CAT[k][1],CAT[k][2],a,n2,t2,k==='gaming'?'campaign':'aaj')).join('')}</div>`:t?`<div class="between" style="margin-top:16px;position:relative"><b class="num" style="font-size:24px">${n}<span style="font-size:14px;color:var(--t3)">/${t} aaj</span></b><span class="sub">${n>=t?'🎉 Poora':t-n+' baqi'}</span></div><div class="bar" style="margin-top:8px;height:8px"><i class="${n>=t?'ok':''}" style="width:${pct(n,t)}%"></i></div>`:''}</div>
   ${compBar()}
   ${all.length>10||q?`<input class="search sec" style="margin-top:14px" id="accq" placeholder="Account ka naam" value="${esc(F.q)}">`:''}
-  ${keys.length>2?`<div class="chips" style="margin-top:14px">${keys.map(k=>`<button data-a="fAcc" data-v="${k}" class="${F.acc===k?'on':''}">${fl[k][0]} <span class="num" style="opacity:.6">${all.filter(fl[k][1]).length}</span></button>`).join('')}</div>`:''}
-  ${!l.length?`<div class="sec">${empty(all.length?'Koi account nahi mila':'Abhi aap ko koi account nahi diya gaya')}</div>`:F.acc!=='all'?`<div style="margin-top:20px">${grid(l)}</div>`:Object.keys(CAT).map(k=>{const g=l.filter(x=>catOf(x)===k);return g.length?sec(CAT[k][0]+' '+CAT[k][1],`<span class="chip">${g.length}</span>`,grid(g)):'';}).join('')}`;
+  ${keys.length?`<div class="chips" style="margin-top:14px">${keys.map(k=>`<button data-a="fAcc" data-v="${k}" class="${F.acc===k?'on':''}">${fl[k][0]} <span class="num" style="opacity:.6">${all.filter(fl[k][1]).length}</span></button>`).join('')}</div>`:''}
+  ${!l.length?`<div class="sec">${empty(all.length?'Koi account nahi mila':'Abhi aap ko koi account nahi diya gaya')}</div>`:F.acc!=='all'?`<div style="margin-top:22px">${grid(l,F.acc==='gaming')}</div>`:Object.keys(CAT).map(k=>{const g=l.filter(x=>catOf(x)===k);return g.length?sec(CAT[k][0]+' '+CAT[k][1],`<span class="chip">${g.length}</span>`,grid(g)):'';}).join('')}`;
 };
 function accDetail(x){
   const adm=isAdm(),a=x.a,C=CAT[catOf(x)],tab=adm?AT:'';
@@ -949,12 +976,14 @@ function accDetail(x){
 function accDay(x){
   const adm=isAdm(),C=CAT[catOf(x)],t=wantTgt(x),n=myN(x),ok=t>0&&n>=t,sp=isSplit(x),q=upVids(null).filter(v=>v.acc===x.key).length,b=baseTgt(x),cs=campaigns().filter(c=>campAct(c)&&c.acc===x.key);
   const mk=mkOnly(x),up=!adm&&sp&&upOf(x)===ME.id,need=compNeed(),k=compT(x),st=(ic,l,v,c)=>`<div><span>${ic}</span><b class="num" style="color:${c||''}">${v}</b><small>${l}</small></div>`;
+  const cam=()=>cs.length||catOf(x)==='gaming'?sec('🎮 Campaigns',`<button class="btn sm" data-a="campAdd" data-k="${x.key}">＋ Campaign</button>`,cs.length?`<div class="grid c2">${cs.map(campCard).join('')}</div>`:empty('Abhi koi campaign nahi')):'';
+  if(F.acc==='gaming'&&catOf(x)!=='gaming'&&cs.length)return cam();       // Gaming se khola: sirf campaigns
   return `<div class="card sec" style="--hc:${C[2]}"><div class="bigc">${ring(t?pct(n,t):0,ok?'#22c55e':C[2],118,`<b class="num" style="font-size:28px">${n}${t?`<span style="font-size:15px;color:var(--t3)">/${t}</span>`:''}</b><small>${mk?'bani':'post'}</small>`,9)}
     <div class="ctl"><b style="font-size:17px">${ok?'🎉 Aaj ka kaam poora':up?(q?`${q} video upload karo`:'Upload karne ko kuch nahi'):t?`${t-n} video baqi`:'Roz ka target nahi'}</b>
-     <div style="margin-top:12px">${up?(q?'<button class="btn pri" data-a="go" data-v="up">📤 Upload kholo</button>':''):adm&&sp?`<button class="btn pri" data-a="vidAdd" data-k="${x.key}">🎬 Video submit</button>`:canMng(x)?postCtl(x):''}</div></div></div>
+     <div style="margin-top:12px">${up?(q?'<button class="btn pri" data-a="go" data-v="up">📤 Upload kholo</button>':''):adm&&member(x.o.owner)?`<div class="sub">🎬 ${esc(mName(x.o.owner))}${sp?' · 📤 '+esc(mName(upOf(x))):''}</div>`:canMng(x)?postCtl(x):''}</div></div></div>
     ${adm&&sp?`<div class="flow">${st('🎬','Bani',madeOn(TODAY,x.key))}${st('⏳','Upload baqi',q,q?'#fbbf24':'')}${st('📤','Upload hui',postsToday(x.key),'#4ade80')}${need?st('🥊','Competitors',k+'/'+need,k>=need?'#4ade80':'#fbbf24'):''}</div>`:''}
     ${canTgt(x)?`<div class="between" style="margin-top:16px;flex-wrap:wrap"><b style="font-size:13px;color:var(--t2)">Roz ki videos</b><div class="tg5" style="margin:0">${[1,2,3,4,5].map(v=>`<button class="${v===b&&+x.o.target>0?'on':''}" data-a="setTgt" data-k="${x.key}" data-v="${v}">${v}</button>`).join('')}<button data-a="tgtCustom" data-k="${x.key}" class="${b>5&&+x.o.target>0?'on':''}">${b>5&&+x.o.target>0?b:'…'}</button></div></div>`:''}</div>`
-  +(cs.length||x.gaming?sec('🎮 Campaigns',`<button class="btn sm" data-a="campAdd" data-k="${x.key}">＋ Campaign</button>`,cs.length?`<div class="grid c2">${cs.map(campCard).join('')}</div>`:empty('Abhi koi campaign nahi')):'')
+  +cam()
   +(adm?sec('Pichle 7 din','',`<div class="card">${weekChart(x)}</div>`):'');}
 // Poori tafseel: sirf Admin
 function accInfo(x){const a=x.a,c=x.crit,r=(l,v)=>`<div class="pl"><span>${l}</span><b style="text-align:right;word-break:break-word">${v||'<span style="color:var(--t4)">—</span>'}</b></div>`,cat=catOf(x);
@@ -972,7 +1001,7 @@ function campCard(c){
    <div class="row sub" style="margin-top:8px;gap:14px;flex-wrap:wrap"><span title="Register hua">🗓 ${esc(campDay(c)?dayLbl(campDay(c)).split(' · ')[0]:'—')}</span><span title="Deadline">⏳ ${c.deadline?esc(c.deadline===TODAY?'Aaj':dayFull(c.deadline)):'—'}</span><span>👁 ${fmt(c.views)}</span><span>💵 ${c.earn?rs(c.earn):'—'}</span></div>
    ${c.note?`<div class="vcap" style="max-height:110px">📋 ${esc(c.note)}</div>`:''}
    ${campAct(c)&&(campSplit(c)||campQ(c))?`<div class="ppills" style="justify-content:flex-start"><span class="pp ${campLeft(c)?'a':'g'}">🎬 Banani baqi ${campLeft(c)}</span><span class="pp">📤 Upload queue ${campQ(c)}</span><span class="pp g">✓ Post ${+c.posted||0}</span></div>`:''}
-   ${(()=>{const st=campSt(c),sub=st==='act'&&campLeft(c)>0&&canSubC(c)?`<button class="btn sm pri" data-a="vidAdd" data-c="${c.id}">🎬 Video submit</button>`:'',cnt=st==='act'&&campSplit(c)&&!canGam()?'':`<div class="cnt"><button data-a="cUnpost" data-id="${c.id}" ${+c.posted?'':'disabled style="opacity:.3"'}>−</button><span class="num">${+c.posted||0}</span>${st==='act'?`<button class="plus" data-a="cPost" data-id="${c.id}">＋ Video posted</button>`:''}</div>`;
+   ${(()=>{const st=campSt(c),sub=st==='act'&&campLeft(c)>0&&canSubC(c)?`<button class="btn sm pri" data-a="vidAdd" data-c="${c.id}">🎬 Video submit</button>`:'',cnt=(st==='act'&&campSplit(c)&&!canGam())||admOff(campMk(c))?'':`<div class="cnt"><button data-a="cUnpost" data-id="${c.id}" ${+c.posted?'':'disabled style="opacity:.3"'}>−</button><span class="num">${+c.posted||0}</span>${st==='act'?`<button class="plus" data-a="cPost" data-id="${c.id}">＋ Video posted</button>`:''}</div>`;
      if(st==='act')return `<div class="bt" style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">${cnt}${sub}<button class="btn sm ok" data-a="campDone" data-id="${c.id}" style="margin-left:auto">✓ Complete</button></div>`;
      if(needEarn(c))return `<div class="bt" style="display:flex;gap:6px;margin-top:12px">${cnt}<button class="btn sm ok" data-a="campDone" data-id="${c.id}" style="margin-left:auto">💵 Earning / views daalo</button></div>`;
      if(st==='exp')return `<div class="bt" style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-a="campEdit" data-id="${c.id}">📅 Deadline barhao</button><button class="btn sm ok" data-a="campDone" data-id="${c.id}" style="margin-left:auto">✓ Band karo (earning)</button></div>`;
@@ -1018,7 +1047,7 @@ const liveAcc=x=>!x.dead&&x.sale!=='sold';
 const visAcc=x=>isAdm()||x.o.owner===ME.id;
 // Manager (head) apne department ke sab accounts manage kar sakta hai
 const canMng=x=>isAdm()||x.o.owner===ME.id||(x.gaming&&isHeadOf('gaming'))||(x.a.monetized&&isHeadOf('crp'))||(x.grow&&!x.a.monetized&&isHeadOf('grow'));
-function gamAccs(){const ids=new Set(campaigns().filter(c=>campAct(c)&&c.acc).map(c=>c.acc));return accounts().filter(x=>liveAcc(x)&&(x.gaming||ids.has(x.key)));}
+function gamAccs(){return accounts().filter(x=>liveAcc(x)&&(catOf(x)==='gaming'||!!campIx()[x.key]));}
 
 // Roz ka target: account par set kiya hua (ya default) — lekin us account ke aaj ke roz/aaj wale task se kam kabhi nahi
 const accTasks=k=>tasks().filter(t=>tLinked(t)&&t.acc===k&&tKind(t)!=='once'&&tLive(t));
@@ -1387,8 +1416,10 @@ const campMk=c=>{if(c.owner&&member(c.owner))return c.owner;const x=accByKey(c.a
 const campQ=c=>OVID().filter(v=>v.camp===c.id).length;
 const campLeft=c=>Math.max(0,(+c.req||0)-(+c.posted||0)-campQ(c));
 const campSplit=c=>{const x=accByKey(c.acc);return !!x&&!!upOf(x)&&upOf(x)!==campMk(c);};
-const canSubC=c=>{const x=accByKey(c.acc);return !!x&&liveAcc(x)&&(isAdm()||canGam()||canMng(x)||campMk(c)===ME.id);};
-const canSubX=x=>!!x&&liveAcc(x)&&canMng(x);
+// Admin banane / upload karne ka kaam nahi karta: ye button use tabhi milte hain jab us par koi banda laga hi na ho
+const admOff=who=>isAdm()&&!!member(who);
+const canSubC=c=>{const x=accByKey(c.acc);return !!x&&liveAcc(x)&&!admOff(campMk(c))&&(isAdm()||canGam()||canMng(x)||campMk(c)===ME.id);};
+const canSubX=x=>!!x&&liveAcc(x)&&!admOff(x.o.owner)&&canMng(x);
 const canPostV=v=>{const x=accByKey(v.acc);return isAdm()||isHeadOf('up')||(!!x&&upOf(x)===ME.id);};
 const canEditV=v=>{const x=accByKey(v.acc);return isAdm()||v.maker===ME.id||(!!x&&canMng(x));};
 const upVids=id=>OVID().filter(v=>v.st!=='back'&&(id===null||(x=>!!x&&upOf(x)===id)(accByKey(v.acc))));
@@ -1434,16 +1465,17 @@ function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),ow
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(x&&upOf(x)?mName(upOf(x)):'uploader set nahi')}</div>`:''}
    ${v.title?`<div style="margin-top:8px;font-weight:700">${esc(v.title)}</div>`:''}${vCamp(v)}
    <div class="vcap">${esc(v.cap)}</div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}
+   ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:'<span class="pp r">Link kharab</span>'}</div></div>`:`
    <div class="vst">${u?`<a class="btn" href="${esc(id?'https://drive.google.com/uc?export=download&id='+id:u)}" target="_blank" rel="noopener noreferrer">1 · ⬇️ Video lo</a>`:'<span class="btn bad">Link kharab</span>'}
     <button class="btn" data-a="vidCopy" data-id="${K}">2 · 📋 Caption</button><button class="btn pri" data-a="vidPost" data-id="${K}">3 · ✓ Post ho gayi</button></div>
-   <div class="between" style="margin-top:8px">${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive mein dekho</a>`:'<span></span>'}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai, wapas bhejo</button></div></div>`;}
+   <div class="between" style="margin-top:8px">${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive mein dekho</a>`:'<span></span>'}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai, wapas bhejo</button></div></div>`}`;}
 // Creator: bheji hui video ka haal
 function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=dueLbl(v);
   return `<div class="card vc ${bk?'hot':''}">${vHead(v,`<span class="pp ${bk?'r':c==='r'?'r':'a'}" style="font-size:11px">${bk?'↩ Wapas aayi':'📤 Upload hona baqi'}</span>`)}
    ${bk?`<div class="alert r" style="margin-top:10px"><b>↩</b><div class="tx">${esc(v.why||'Wajah nahi likhi')}<small>Theek karke dobara bhejo</small></div></div>`:`<div class="sub" style="margin-top:6px">${t}</div>`}
    ${isAdm()?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))}</div>`:''}${v.title?`<div style="margin-top:8px;font-weight:700">${esc(v.title)}</div>`:''}${v.camp&&campOf(v.camp)?`<div class="sub" style="margin-top:6px">🎮 ${esc(campOf(v.camp).name)}</div>`:''}
    <div class="sub" style="margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.cap)}</div>
-   <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`;}
+   <div class="row" style="margin-top:12px;flex-wrap:wrap">${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`;}
 function doneCard(v){const u=safeUrl(v.url),mine=canPostV(v)||v.by===ME.id,own=isAdm()||isHeadOf('up');
   return `<div class="card vc">${vHead(v,`<span class="pp g">✓ ${v.postedAt?t12(hhmm(v.postedAt)):'Post'}</span>`)}
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(mName(v.by))}</div>`:''}${v.camp&&campOf(v.camp)?`<div class="sub" style="margin-top:4px">🎮 ${esc(campOf(v.camp).name)}</div>`:''}
@@ -1492,12 +1524,12 @@ const canBox=b=>isAdm()||b.mk===ME.id;
 function stockCard(b){const n=ents(b.v).length,g=+b.goal||0,ok=g>0&&n>=g,x=b.acc&&accByKey(b.acc);
   return `<div class="card"><div class="bx" data-a="boxOpen" data-id="${b.id}" style="cursor:pointer">${ring(g?pct(n,g):n?100:0,ok?'#22c55e':'#38bdf8',74,`<b class="num" style="font-size:19px">${n}</b><small>${g?'/'+g:'videos'}</small>`,6)}<div><b style="font-size:15.5px">📦 ${esc(b.n)}</b><div class="sub">${isAdm()?'🎬 '+esc(mName(b.mk))+' · ':''}${x?esc(accTitle(x)):'Naye account ke liye'}</div>${ok?'<div style="margin-top:6px"><span class="pp g">✓ Tayyar</span></div>':''}</div></div>
    ${b.note?`<div class="vcap" style="max-height:90px">📋 ${esc(b.note)}</div>`:''}
-   <div class="row" style="margin-top:13px"><button class="btn ${ok&&isAdm()?'':'pri'}" style="flex:1" data-a="stockAdd" data-id="${b.id}">🎬 Video daalo</button>${isAdm()?`<button class="btn ${ok?'pri':''}" style="flex:1" data-a="stockGo" data-id="${b.id}">🚀 Account do</button>`:''}</div></div>`;}
+   <div class="row" style="margin-top:13px">${isAdm()?`<button class="btn" style="flex:1" data-a="boxOpen" data-id="${b.id}">👁 Videos dekho</button>`:`<button class="btn pri" style="flex:1" data-a="stockAdd" data-id="${b.id}">🎬 Video daalo</button>`}${isAdm()?`<button class="btn ${ok?'pri':''}" style="flex:1" data-a="stockGo" data-id="${b.id}">🚀 Account do</button>`:''}</div></div>`;}
 function stockHtml(id){const l=id?myBox(id):boxes().filter(b=>!b.out),d=id?[]:boxes().filter(b=>b.out).sort((a,b)=>(+b.out.at||0)-(+a.out.at||0)).slice(0,20);
   return sec('📦 Video stock','<button class="btn sm" data-a="boxNew">＋ Naya stock</button>',l.length?`<div class="grid c2">${l.map(stockCard).join('')}</div>`:empty(id?'Naye account ke liye pehle se videos bana kar yahan jama karo':'Naye account ke liye videos pehle se banwao. Account tayyar ho to ek button se uploader ko chali jayengi.'))
    +(d.length?fold('bxd','✓ Accounts ko di gayi',d.length,()=>`<div class="list">${d.map(b=>`<div class="card"><b>${esc(b.n)}</b><div class="sub">${+b.out.n} videos → ${esc(accTitle(accByKey(b.out.acc))||'—')} · roz ${+b.out.per} · ${esc(dayFull(b.out.st))} se ${esc(dayFull(b.out.end))}</div></div>`).join('')}</div>`):'');}
 function boxSheet(){const b=boxes().find(q=>q.id===BOXS);if(!b||!canBox(b)){closeSheet();return;}const l=boxV(b).reverse(),s=$('#sh'),t=s.scrollTop;
-  s.innerHTML=`<div class="sh-h"><b>📦 ${esc(b.n)}</b><button class="x" data-a="closeSheet">✕</button></div><div class="row" style="margin:12px 0 6px"><button class="btn pri" style="flex:1" data-a="stockAdd" data-id="${b.id}">🎬 Video daalo</button><button class="btn" data-a="boxEdit" data-id="${b.id}">✏️</button></div>
+  s.innerHTML=`<div class="sh-h"><b>📦 ${esc(b.n)}</b><button class="x" data-a="closeSheet">✕</button></div><div class="row" style="margin:12px 0 6px">${isAdm()?'':`<button class="btn pri" style="flex:1" data-a="stockAdd" data-id="${b.id}">🎬 Video daalo</button>`}<button class="btn" data-a="boxEdit" data-id="${b.id}">✏️${isAdm()?' Edit':''}</button></div>
    ${l.map((v,i)=>`<div class="bxv"><b class="num" style="color:var(--t3)">${l.length-i}</b><div><div class="one"><b>${esc(v.title||v.cap)}</b></div><div class="sub">${v.day?esc(dayLbl(v.day).split(' · ')[0]):''}</div></div>${safeUrl(v.link)?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">Dekho</a>`:''}<button class="btn sm ghost" data-a="stockDel" data-id="${b.id}" data-v="${v.id}">✕</button></div>`).join('')||empty('Abhi koi video nahi')}`;s.scrollTop=t;}
 
 function mkLists(id){const xs=accounts().filter(x=>liveAcc(x)&&x.o.owner===id),cs=mkCamps(id),td=cs.filter(c=>!mkB(c)),nx=cs.filter(c=>mkB(c)),n=q=>q.reduce((s,c)=>s+campLeft(c),0);
@@ -1551,8 +1583,7 @@ V.vid=()=>{if(!isAdm()){VIEW='home';return V.home();}
   const tabs=[['up','📤 Upload · '+q.filter(v=>v.day<=TODAY).length],['make','🎬 Banani · '+ml],['stock','📦 Stock · '+boxes().filter(b=>!b.out).length],['link','👥 Kis ka kaunsa'],['hist','🗂 History']];
   return hero('vid','',[[ml,'Banani baqi',ml?'#fbbf24':''],[q.length,'Upload queue'+(late?` · ${late} late`:''),late?'#f87171':''],[bk.length,'Wapas aayi',bk.length?'#f87171':''],[dn,'Aaj post ho gayin','#4ade80']])
    +`<div class="seg2 sec">${tabs.map(([k,t])=>`<button data-a="vidTab" data-v="${k}" class="${VT===k?'on':''}">${t}</button>`).join('')}</div>`
-   +(VT==='link'?linkHtml():VT==='stock'?stockHtml(null):VT==='hist'?`<div class="sec">${histHtml(()=>true)}</div>`:VT==='make'?((bk.length?sec('↩ Wapas aayi','',`<div class="grid c2">${bk.map(mkCard).join('')}</div>`):'')+(mk.map(m=>`<div class="vwho">🎬 ${esc(m.name)}</div>${mkLists(m.id)}`).join('')||`<div class="sec">${empty('Pehle 🔗 Links mein kisi ko accounts do')}</div>`)):upQueue(null))
-   +'<button class="fab" data-a="vidPick">🎬 Video submit</button>';};
+   +(VT==='link'?linkHtml():VT==='stock'?stockHtml(null):VT==='hist'?`<div class="sec">${histHtml(()=>true)}</div>`:VT==='make'?((bk.length?sec('↩ Wapas aayi','',`<div class="grid c2">${bk.map(mkCard).join('')}</div>`):'')+(mk.map(m=>`<div class="vwho">🎬 ${esc(m.name)}</div>${mkLists(m.id)}`).join('')||`<div class="sec">${empty('Pehle 🔗 Links mein kisi ko accounts do')}</div>`)):upQueue(null));};
 // Home par chhota hissa
 function pipeHome(){let h='';
   if(isUp()){const l=upVids(ME.id).filter(v=>v.day<=TODAY||isLate(v)).sort((a,b)=>dueMs(a)-dueMs(b));h+=sec('📤 Aaj upload karni hain',`<button class="btn sm pri" data-a="go" data-v="up">Sab (${l.length})</button>`,l.length?`<div class="grid c2">${l.slice(0,2).map(upCard).join('')}</div>`:empty('🎉 Koi video upload karni baqi nahi'));}
