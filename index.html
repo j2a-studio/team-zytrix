@@ -427,7 +427,7 @@ html{background:var(--bg)}body{background:none}body::before{content:"";position:
 .scr .ring{filter:none}.scr .pav{background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 88%,#fff),color-mix(in srgb,var(--pc) 55%,#000));text-shadow:0 1px 6px #0006}
 .dk2 span em{font-style:normal;opacity:.75}
 .pst{display:flex;gap:8px}.pst input{flex:1;min-width:0}.pst .btn{height:48px;border-radius:14px;flex:none}
-.vst.two{grid-template-columns:1fr}
+.vst.two{grid-template-columns:1fr}.vst .snd{height:auto;min-height:56px;padding:9px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-color:#fb718566;background:linear-gradient(135deg,#fb718530,#38bdf822)}.vst .snd small{font-size:11px;font-weight:600;color:#ffffff99;white-space:normal;text-align:center}
 .dtt{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px;font-weight:900;font-size:16px}
 .nxr{display:flex;align-items:center;gap:8px;padding:13px 14px}.nxr>div{flex:1;min-width:0}.nxr b{word-break:break-word}.nxr .btn{flex:none}
 .pc.lk{opacity:.62}.mvd{display:flex;gap:8px;margin-top:12px}.mvd .btn{flex:1;height:40px;border-radius:13px}
@@ -1625,6 +1625,11 @@ function nextSlot(x,c){const ts=parseTimes(x.o.times),st=c?campPD(c):TODAY;if(!t
   return {day:st,time:''};}
 // ── Link ──
 const driveId=u=>{const m=String(u||'').match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{10,})/);return m?m[1]:'';};
+// ── Growth: competitor ki jis TikTok video ki awaz li, us ka link (v.snd). v.nos = apni awaz hai, sound nahi chahiye ──
+const sndX=x=>!!x&&catOf(x)==='grow',needSnd=v=>!v.camp&&sndX(accByKey(v.acc));
+// Share wale text se bhi link nikal leta hai. '' = khali, null = ye kisi video ya sound ka link nahi
+function sndUrl(s){s=String(s||'').trim();if(!s)return '';const m=s.match(/https?:\/\/\S+/i),r=m?m[0]:/^[\w.]*tiktok\.com\//i.test(s)?'https://'+s:s,u=ttUrl(r);if(!u)return null;const p=new URL(u);
+  if(/\/(video|photo)\/\d+|\/music\/./.test(p.pathname))return 'https://www.tiktok.com'+p.pathname;return /^(vm|vt)\./.test(p.hostname)&&p.pathname.length>2||/^\/t\/\w+/.test(p.pathname)?p.origin+p.pathname:null;}
 const linkKey=u=>driveId(u)||String(u||'').replace(/[?#].*$/,'').replace(/\/$/,'');
 function copyTxt(txt,msg){const ok=()=>toast(msg),fb=()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();const r=document.execCommand('copy');a.remove();r?ok():toast('Copy nahi hua',1);};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok).catch(fb);else fb();}
@@ -1636,16 +1641,17 @@ function vHead(v,right){const x=accByKey(v.acc),C=x?CAT[catOf(x)]:['📱','','#5
 function vCamp(v){const c=campOf(v.camp);if(!c)return '';
   return `<div class="vcamp">🎮 <b>${esc(c.name)}</b>${c.game?' · '+esc(c.game):''} · ⏳ ${c.deadline?(c.deadline<TODAY?'<span style="color:#f87171">deadline guzar gayi</span>':c.deadline===TODAY?'<span style="color:#fbbf24">aaj aakhri din</span>':esc(dayFull(c.deadline))+' tak'):'—'}${campSoon(c)?`<div style="margin-top:4px;color:#fcd34d;font-weight:700">🔔 Ye campaign ${esc(whenLbl(campDay(c)))} aayegi, us se pehle post na karo</div>`:''}${c.note?`<div style="white-space:pre-wrap;margin-top:4px">📋 ${esc(c.note)}</div>`:''}</div>`;}
 // Uploader: 1 video lo → 2 caption copy → 3 posted
-function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc);
+function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc),sg=needSnd(v)&&safeUrl(v.snd),s=sg?1:0;
   return `<div class="card vc ${c==='r'?'hot':''}">${vHead(v,`<span class="pp ${c}" style="font-size:11.5px">${t}</span>`)}
    ${v.editAt&&v.editAt-(+v.created||0)>1000?'<div style="margin-top:8px"><span class="pp a" style="font-size:11px">✏️ Creator ne badli hai, nayi wali lo</span></div>':''}
    ${v.time&&v.day===TODAY?`<div class="sub" style="margin-top:6px">🕒 Post ka waqt: <b style="color:var(--tx)">${t12(v.time)}</b></div>`:''}
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(x&&upOf(x)?mName(upOf(x)):'uploader set nahi')}</div>`:''}
    ${v.title?`<div style="margin-top:8px;font-weight:700">${esc(v.title)}</div>`:''}${vCamp(v)}
    <div class="vcap">${esc(v.cap)}</div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}
-   ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:'<span class="pp r">Link kharab</span>'}</div></div>`:`
-   <div class="vst two">${u?`<a class="btn" data-cc="${K}" href="${esc(id?'https://drive.google.com/uc?export=download&id='+id:u)}" target="_blank" rel="noopener noreferrer">1 · ⬇️ Video + caption</a>`:'<span class="btn bad">Link kharab</span>'}
-    <button class="btn pri" data-a="vidPost" data-id="${K}">2 · ✓ Post ho gayi</button></div>
+   ${needSnd(v)&&!v.snd&&!v.nos?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">🎵 Sound ka link nahi aaya, creator se maango</span></div>':''}
+   ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${sg?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(sg)}" target="_blank" rel="noopener noreferrer">🎵 Competitor video</a>`:''}${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:'<span class="pp r">Link kharab</span>'}</div></div>`:`
+   <div class="vst two">${sg?`<a class="btn snd" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>1 · 🎵 Sound kholo</span><small>TikTok par sound save karo, phir usi par video post karo</small></a>`:''}${u?`<a class="btn" data-cc="${K}" href="${esc(id?'https://drive.google.com/uc?export=download&id='+id:u)}" target="_blank" rel="noopener noreferrer">${s+1} · ⬇️ Video + caption</a>`:'<span class="btn bad">Link kharab</span>'}
+    <button class="btn pri" data-a="vidPost" data-id="${K}">${s+2} · ✓ Post ho gayi</button></div>
    <div class="between" style="margin-top:8px"><div class="row"><button class="btn sm ghost" style="padding:0 8px" data-a="vidCopy" data-id="${K}">📋 Caption</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div><button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai</button></div></div>`}`;}
 // Creator: bheji hui video ka haal
 function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=dueLbl(v);
@@ -1653,6 +1659,7 @@ function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=du
    ${bk?`<div class="alert r" style="margin-top:10px"><b>↩</b><div class="tx">${esc(v.why||'Wajah nahi likhi')}<small>Theek karke dobara bhejo</small></div></div>`:`<div class="sub" style="margin-top:6px">${t}</div>`}
    ${isAdm()?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))}</div>`:''}${v.title?`<div style="margin-top:8px;font-weight:700">${esc(v.title)}</div>`:''}${v.camp&&campOf(v.camp)?`<div class="sub" style="margin-top:6px">🎮 ${esc(campOf(v.camp).name)}</div>`:''}
    <div class="sub" style="margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.cap)}</div>
+   ${needSnd(v)?`<div style="margin-top:8px">${v.snd?`<a class="pp g" style="font-size:11.5px;text-decoration:none" href="${esc(safeUrl(v.snd))}" target="_blank" rel="noopener noreferrer">🎵 Competitor video ↗</a>`:v.nos?'<span class="pp" style="font-size:11.5px">🎙 Apni awaz</span>':'<span class="pp a" style="font-size:11.5px">🎵 Sound ka link baqi, Edit se daalo</span>'}</div>`:''}
    <div class="row" style="margin-top:12px;flex-wrap:wrap">${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`;}
 function doneCard(v){const u=safeUrl(v.url),mine=canPostV(v)||v.by===ME.id,own=isAdm()||isHeadOf('up');
   return `<div class="card vc">${vHead(v,`<span class="pp g">✓ ${v.postedAt?t12(hhmm(v.postedAt)):'Post'}</span>`)}
@@ -2433,14 +2440,17 @@ A.vidEdit=d=>{const v=vidOf(d.id);if(!v||!canEditV(v))return;const x=accByKey(v.
 function vidForm(x,c,v){const isNew=!v;v=v||{};const bk=v.st==='back';
   const cs=campaigns().filter(q=>q.acc===x.key&&((campAct(q)&&campLeft(q)>0&&canSubC(q)&&(!mkB(q)||canPlan(q))&&!hotLock(q))||q.id===v.camp||(c&&q.id===c.id)));
   const sl=isNew||bk?nextSlot(x,c):{day:v.day,time:v.time||''},alt=isNew?[]:accounts().filter(y=>liveAcc(y)&&y.o.owner===v.maker&&isSplit(y)===isSplit(x));
-  const pt=c?+c.req||0:wantTgt(x),pn=c?pt-campLeft(c):wkN(x);
+  const pt=c?+c.req||0:wantTgt(x),pn=c?pt-campLeft(c):wkN(x),sg=[x,...alt].some(sndX),sif=cs.length?{if:['camp','']}:{};
   form({title:(isNew?'🎬 ':'✏️ ')+esc(accTitle(x)),draft:isNew?'v'+x.key+(c?c.id:''):'',sub:(isNew&&pt?`<b class="num" style="color:var(--tx)">${c?'🎮 '+esc(c.name)+' · ':'Aaj · '}${pn}/${pt}</b>`:'')+(isNew&&c&&sl.day>TODAY?` · 📅 ${esc(dayFull(sl.day))} ko post hogi`:'')+(c&&c.note?'<br>📋 '+esc(c.note):''),
     f:[...(cs.length?[{k:'camp',l:'🎮 Campaign',t:'select',o:[['','Normal video'],...cs.map(q=>[q.id,q.name])],v:c?c.id:(v.camp||'')}]:[]),
+      ...(sg?[{k:'snd',l:'🎵 Competitor ki video ka link (jis ki awaz li)',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1,...sif},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos,...sif}]:[]),
       {k:'link',l:'📁 Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1},{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap},
       {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{t:'row',f:[{k:'day',l:'📅 Kis din post ho',t:'date',v:sl.day},{k:'time',l:'🕒 Waqt',t:'time',v:sl.time}]},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note}]}],
     save:isNew?'📤 Bhejo':bk?'📤 Dobara bhejo':'✓ Save',
     go:f=>{{const q=f.camp&&!(f.acc&&f.acc!==x.key)&&campOf(f.camp);if(q&&isNew&&(!c||q.id!==c.id)&&f.day<campPD(q)){f.day=campPD(q);toast('📅 '+dayFull(f.day)+' ko post hogi');}if(q&&campSoon(q)&&f.day<campDay(q)){f.day=campDay(q);toast('📅 Post ka din '+dayFull(f.day)+' rakha, campaign tab aayegi');}}
       const y=f.acc&&f.acc!==x.key?accByKey(f.acc):x,mv=y!==x,camp=mv?'':(f.camp||''),u=safeUrl(f.link),cc=camp?campOf(camp):null,moved=isNew||bk||f.day!==v.day||f.time!==(v.time||'');
+      const gs=!camp&&sndX(y)&&sg,nos=gs&&!!f.nos,snd=gs&&!nos?sndUrl(f.snd):'';
+      if(gs&&!nos&&!snd){toast(snd===null?'Ye TikTok video ka link nahi. Video kholo, Share, Copy link':'🎵 Competitor ki video ka link daalo',1);return false;}
       if(!u){toast('Google Drive ka link daalo',1);return false;}
       if(/\/folders\//.test(u)){toast('Ye folder ka link hai, video ka link daalo',1);return false;}
       if(!f.cap){toast('Caption likho',1);return false;}
@@ -2451,7 +2461,7 @@ function vidForm(x,c,v){const isNew=!v;v=v||{};const bk=v.st==='back';
       const dup=[...OVID(),...DAYS.flatMap(d=>DVID(d))].filter(q=>q.id!==v.id&&linkKey(q.link)===linkKey(u));
       if(dup.some(q=>q.acc===y.key)){toast('Ye video pehle bhej chuke ho',1);return false;}
       if(dup.length&&!confirm('Yahi video doosre account par bhi hai. Phir bhi bhejni hai?'))return false;
-      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,camp:camp||null,st:'ready',why:null};
+      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null};
       if(isNew){const mk=(cc?campMk(cc):x.o.owner)||ME.id,cr=member(mk)&&upOf(x)&&upOf(x)!==mk?mk:null,n={...o,acc:x.key,maker:mk,cday:TODAY,created:nowMs(),cr,upl:isSplit(x)?upOf(x):null,sep:camp&&dualC(x)?1:null};Object.keys(n).forEach(k=>n[k]==null&&delete n[k]);
         put('work/ops/vids/open/'+uid('v'),n);if(cr){memInc(cr,1);if(!n.sep)mkInc(cr,x.key,TODAY,1);}
         // Isi account ki agli video ka form khud khul jata hai
@@ -2467,7 +2477,7 @@ A.vidDel=d=>{const v=vidOf(d.id);if(!v||!canEditV(v)||!confirm('Ye video queue s
   put('work/ops/vids/open/'+v.id,null);if(v.cr&&v.cday===TODAY&&!v.stk)memInc(v.cr,-1);if(v.cr&&v.st!=='back'&&!v.sep)mkInc(v.cr,v.acc,v.cday,-1);toast('Hata di');};
 A.vidCopy=d=>{const v=vidOf(d.id);if(v)copyTxt(v.cap||'','📋 Caption copy ho gaya');};
 A.vidBack=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;form({title:'↩ Video wapas bhejo',sub:'Banane wale ko wajah dikhegi, wo theek karke dobara bhejega.',
-  f:[{k:'r',l:'Kya masla hai',t:'select',o:['Drive link nahi khul raha','Caption ghalat hai','Video ki quality kharab hai','Ghalat account ki video hai','Campaign ke rules poore nahi','Doosri wajah (neeche likho)'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)',t:'area'}],save:'Wapas bhejo',
+  f:[{k:'r',l:'Kya masla hai',t:'select',o:['Drive link nahi khul raha','Caption ghalat hai',...(needSnd(v)?['Sound ka link nahi ya kharab hai']:[]),'Video ki quality kharab hai','Ghalat account ki video hai','Campaign ke rules poore nahi','Doosri wajah (neeche likho)'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)',t:'area'}],save:'Wapas bhejo',
   go:f=>{const oth=f.r.startsWith('Doosri');if(oth&&!f.t){toast('Wajah likho',1);return false;}const nw=vidOf(v.id);if(!nw)return;if(nw.cr&&nw.st!=='back'&&!nw.sep)mkInc(nw.cr,nw.acc,nw.cday,-1);upd('work/ops/vids/open/'+v.id,{st:'back',why:oth?f.t:f.r+(f.t?': '+f.t:''),backAt:nowMs()});toast('↩ Banane wale ko wapas chali gayi');}});};
 // Ek video ki ginti: account + uploader + campaign (n = 1 ya −1)
 function vidCount(v,n,w){
@@ -2482,7 +2492,7 @@ function vidCount(v,n,w){
 const ttUrl=s=>{s=String(s||'').trim();if(!s)return '';const u=safeUrl(s);return u&&/(^|\.)tiktok\.com$/i.test(new URL(u).hostname)?u:null;};
 A.vidPost=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}
   {const c=campOf(v.camp);if(c&&campSoon(c)&&!confirm('Ye campaign '+whenLbl(campDay(c))+' aayegi. Kya video waqai abhi post ho chuki hai?'))return;}
-  form({title:'✓ '+esc(accTitle(x))+' par post ho gayi?',sub:'TikTok par post karne ke baad hi dabao.',f:[{k:'url',l:'TikTok video ka link (optional, baad mein bhi daal sakte ho)',ph:'https://www.tiktok.com/@…/video/…'}],save:'✓ Haan, post ho gayi',
+  form({title:'✓ '+esc(accTitle(x))+' par post ho gayi?',sub:needSnd(v)&&v.snd?'🎵 Competitor ke sound par post ki thi? TikTok par post karne ke baad hi dabao.':'TikTok par post karne ke baad hi dabao.',f:[{k:'url',l:'TikTok video ka link (optional, baad mein bhi daal sakte ho)',ph:'https://www.tiktok.com/@…/video/…'}],save:'✓ Haan, post ho gayi',
     go:f=>{const url=ttUrl(f.url);if(url===null){toast('TikTok ka sahi link daalo ya khali chhoro',1);return false;}
       const n=vidOf(v.id);if(!n){toast('Ye video pehle hi post mark ho chuki hai',1);return;}
       const w=ME.role==='member'?ME.id:(upOf(x)||'admin'),o={...bare(n),st:'posted',by:w,postedAt:nowMs()};if(url)o.url=url;
