@@ -527,6 +527,10 @@ nav svg{stroke-width:2}nav button{color:var(--t3);font-weight:600}nav button.on 
 .stp.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 
 
+.lcn{flex:none;font-size:18px}.lcn span{font-size:12.5px;color:var(--t3)}
+.dx .ds{margin-top:3px;color:#fca5a5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vhs{display:flex;flex-wrap:wrap;gap:2px 10px}
+.vst.two{grid-template-columns:1fr 1fr}.vst.two .btn{font-size:13.5px;min-width:0}.vst.two .btn.pri{grid-column:auto;font-size:13.5px}.vst.two>.snd,.vst.two>.sub{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -856,7 +860,7 @@ function kick(){if(!fbInit){startFb();return;}if(nowMs()-_kick<5000)return;
   if([...OB.values()].some(o=>o.k==='inc'&&o.s))return;   // ginti raaste mein ho to SDK khud sambhale (do dafa na ho)
   _kick=nowMs();db.goOffline();db.goOnline();}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){_hid=Date.now();cacheNow();return;}
-  if(NEWV&&!SH&&!PK_BUSY&&!Object.keys(TYPED).length){location.reload();return;}
+  if(newGo())return;swAsk();
   if(_hid&&Date.now()-_hid>15000)kick();_hid=0;});
 window.addEventListener('online',kick);window.addEventListener('offline',()=>{NET=false;setSync('');netUI();});
 window.addEventListener('pageshow',e=>{if(e.persisted)kick();});window.addEventListener('pagehide',()=>cacheNow());
@@ -864,7 +868,13 @@ window.addEventListener('pageshow',e=>{if(e.persisted)kick();});window.addEventL
 setInterval(()=>{if(document.hidden||!NET||!OB.size)return;const o=[...OB.values()][0];if(nowMs()-o.at>8000&&nowMs()-_kick>20000)kick();},4000);
 // ── App ki file device par: net na ho tab bhi khulti hai (sw.js isi folder mein honi chahiye) ──
 if('serviceWorker' in navigator&&window.isSecureContext&&/^http/.test(location.protocol)){navigator.serviceWorker.register('sw.js?p='+encodeURIComponent(location.pathname),{scope:location.pathname}).catch(e=>console.warn('sw',e&&e.message));
-  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='j2a-new'&&!NEWV){NEWV=true;toast('🆕 App ka naya version aa gaya, agli dafa khud khulega');}});}
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='j2a-new'){NEWV=true;newGo();}});}
+// Naya version aaya to app khud us par chali jati hai. Koi form khula ho ya kuch likha ja raha ho to us ke baad. 2 min mein ek se zyada dafa nahi.
+let _ask=Date.now();
+function newGo(){if(!NEWV||SH||PK_BUSY||OB.size||Object.keys(TYPED).length||(!ME&&L.pin)||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return false;
+  try{const t=+sessionStorage.getItem('j2a_nv')||0;if(Date.now()-t<12e4)return false;sessionStorage.setItem('j2a_nv',Date.now());}catch(e){return false;}cacheNow();location.reload();return true;}
+function swAsk(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c||!NET||Date.now()-_ask<6e5)return;_ask=Date.now();c.postMessage('j2a-check');}
+setInterval(()=>{if(NEWV)newGo();else if(!document.hidden)swAsk();},5000);
 const canReload=()=>navigator.onLine!==false||!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 
 // ── Speed check: asal waqt har marhale ka ──
@@ -1040,8 +1050,8 @@ function dutyHtml(){const W=dayWorkL(),X=extraT(),al=W.length+X.length;if(!al)re
   const L=W.filter(w=>w.n<w.t),op=X.filter(t=>!tDoneBy(t,ME.id)),dn=al-L.length-op.length;
   if(dn>=al)return `<div class="card at ok" data-a="go" data-v="tasks" style="margin-bottom:12px"><span class="ti">✓</span><div><b>🎉 Aaj ka sara kaam poora</b><div class="sub">${dn}/${al} kaam</div></div><span class="chv">›</span></div>`;
   const hot=nowMin()>=17*60;
-  return `<div class="duty ${hot?'hot':''}"><div class="between" style="gap:12px"><div style="min-width:0"><h3>📌 Ye tumhara kaam hai</h3><div class="sub">${hot?'Din khatam ho raha hai, abhi poora karo':'Isko aaj poora karo'}</div>${(g=>g?`<div class="sub" style="color:#fbbf24;margin-top:3px">🔔 Admin ne yaad dilaya · ${t12(hhmm(g))}</div>`:'')(+mdOf(YM,ME.id,+TODAY.slice(8)).ng||0)}</div>${ring(pct(dn,al),'#fbbf24',54,`<b class="num" style="font-size:14px">${dn}/${al}</b>`,5)}</div>
-   ${L.map((w,n)=>`<div class="dw" style="--dc:${w.c}" ${dutyAct(w)}><span class="di">${w.ic}</span><div class="dx"><div class="between"><b>${w.b}</b><span class="num">${w.n}/${w.t}</span></div><div class="bar"><i style="width:${pct(w.n,w.t)}%;background:${w.c}"></i></div></div><span class="btn sm ${n?'':'pri'}">${n?'Karo':'Abhi karo'}</span>${w.v==='comp'?`<div class="dc7">${compSt(ME.id).left.slice(0,8).map(x=>`<button data-a="compGo" data-k="${x.key}">${esc(accTitle(x))} <b class="num">${compT(x)}/${compNeed()}</b></button>`).join('')}</div>`:w.s?`<div class="ds">${w.s}</div>`:''}</div>`).join('')}
+  return `<div class="duty ${hot?'hot':''}"><div class="between" style="gap:12px"><div style="min-width:0"><h3>📌 Ye tumhara kaam hai</h3>${hot?'<div class="sub">Din khatam ho raha hai</div>':''}${(g=>g?`<div class="sub" style="color:#fbbf24;margin-top:3px">🔔 Admin ne yaad dilaya · ${t12(hhmm(g))}</div>`:'')(+mdOf(YM,ME.id,+TODAY.slice(8)).ng||0)}</div>${ring(pct(dn,al),'#fbbf24',54,`<b class="num" style="font-size:14px">${dn}/${al}</b>`,5)}</div>
+   ${L.map((w,n)=>`<div class="dw" style="--dc:${w.c}" ${dutyAct(w)}><span class="di">${w.ic}</span><div class="dx"><div class="between"><b>${w.b}</b><span class="num">${w.n}/${w.t}</span></div>${w.u&&w.s?`<div class="ds">${w.s}</div>`:''}<div class="bar"><i style="width:${pct(w.n,w.t)}%;background:${w.c}"></i></div></div>${n?'<span class="chv">›</span>':'<span class="btn sm pri">Karo</span>'}</div>`).join('')}
    ${op.length?`<div class="dutl">Admin ke ${op.length} task baqi</div>${taskList(op,false)}`:''}</div>`;}
 try{localStorage.removeItem('j2aops_gate_v1');}catch(e){}
 // Khud se khulne wali khirki, awaz aur browser notification user ne hatwa di (2026-12-26). Dobara na banana.
@@ -1050,7 +1060,7 @@ const mdMine=()=>MON_ON['work/ops/md/'+YM]===2||MON_ON[`work/ops/md/${YM}/${ME.i
 function seenMark(){if(!ME||isAdm()||VIEW!=='home'||document.hidden||!NET||$('#app').hidden||ymd()!==TODAY||!mdMine()||!member(ME.id)||!document.querySelector('#main .duty'))return;
   const r=mdOf(YM,ME.id,+TODAY.slice(8)),at=+((r.rm||{}).at)||0,g=nowMs()-at;if(g<3e4||g<36e5&&(+r.ng||0)<=at)return;put(mdP(TODAY,ME.id)+'/rm/at',nowMs());}
 A_LATER.push(()=>{
-  A.compGo=d=>{const x=accByKey(d.k);if(x&&canComp(x))compForm(x,null,1);};
+
   A.nudge=d=>{const m=member(d.m);if(!m||!canAtt(m.id)||m.id===ME.id)return;put(mdP(TODAY,m.id)+'/ng',nowMs());toast('🔔 '+m.name+' ke Home par likha aa gaya');};});
 // Kisi din uploader ne kitne competitors daale (aaj ke accounts ke hisaab se)
 const compOn=(id,ds)=>{const need=compNeed(),l=accounts().filter(x=>liveAcc(x)&&upOf(x)===id);return {t:l.length*need,n:l.reduce((s,x)=>s+Math.min(need,ents(x.o.comp).filter(([,c])=>!c.removed&&compDay(c)===ds).length),0)};};
@@ -1107,13 +1117,13 @@ function taskHistory(id,days){const out=[];const ds=DAYS.slice().reverse().filte
   return out.join('')||empty('Pichle dinon ka koi record nahi');}
 // ── Aaj ke kaam: system khud banata hai aur khud ✓ karta hai (Banao, Upload, Competitors se jura). Admin ke alag kaam neeche. ──
 function dayWorkL(){if(!ME||isAdm())return [];const v=vc(),id=ME.id;v.dw=v.dw||{};if(v.dw[id])return v.dw[id];const l=[],bk=backVids(id).length,nm=a=>a.slice(0,3).map(esc).join(', ')+(a.length>3?` +${a.length-3}`:'');
-  if(bk)l.push({ic:'↩',b:'Wapas aayi videos theek karo',s:'Uploader ne wajah likhi hai',n:0,t:bk,v:'make',c:'#f87171'});
-  if(isMk())progs(id).forEach(p=>{if(p.t)l.push({ic:p.hot?'🔥':p.ic,b:p.nm+' videos banao',s:p.hot?'Emergency pehle: '+esc(p.hot.name):p.k==='tgo'?goHint(id,p):nm(p.left),n:p.n,t:p.t,v:'make',k:p.k,c:p.hot?'#fb923c':p.c});});
+  if(bk)l.push({ic:'↩',u:1,b:'Wapas aayi theek karo',s:'Uploader ne wajah likhi hai',n:0,t:bk,v:'make',c:'#f87171'});
+  if(isMk())progs(id).forEach(p=>{if(p.t)l.push({ic:p.hot?'🔥':p.ic,b:p.nm+' banao',u:!!p.hot||p.k==='tgo'&&/intezar/.test(goHint(id,p)),s:p.hot?'Pehle: '+esc(p.hot.name):p.k==='tgo'?goHint(id,p):nm(p.left),n:p.n,t:p.t,v:'make',k:p.k,c:p.hot?'#fb923c':p.c});});
   if(isUp()){const u=isHeadOf('up')?null:id,q=upVids(u),due=q.filter(z=>isLate(z)||z.day<=TODAY),lt=due.filter(isLate).length,dn=DVID(TODAY).filter(z=>u===null||z.by===id).length,cs=compNeed()?compSt(id):{t:0};
-    if(due.length+dn)l.push({ic:'📤',b:'Videos upload karo',s:lt?`<span style="color:#f87171">${lt} late, pehle ye</span>`:nm([...new Set(due.map(z=>accTitle(accByKey(z.acc))))]),n:dn,t:dn+due.length,v:'up',c:'#38bdf8'});
-    {const ls=locSt(id);if(ls.t)l.push({ic:'📍',b:'TikTok GO ki locations daalo',s:nm(ls.left.map(x=>accTitle(x)+' '+locT(x)+'/'+locNeed(x))),n:ls.n,t:ls.t,a:ls.left.length?'locNew':'',v:'tgo',c:CAT.tgo[2]});}
-    if(cs.t)l.push({ic:'🥊',b:'Competitors add karo',s:nm(cs.left.map(accTitle)),n:cs.n,t:cs.t,a:cs.left.length?'compNew':'',v:'comp',c:'#f59e0b'});}
-  {const f=fbMy(id),o=f.open.length;if(o+f.dn.length)l.push({ic:I('fb'),b:'Facebook par videos daalo',s:nm(f.open.map(fbNm)),n:f.dn.length,t:o+f.dn.length,v:'fb',c:'#4f9dff'});}
+    if(due.length+dn)l.push({ic:'📤',b:'Upload karo',u:!!lt,s:lt?`<span style="color:#f87171">${lt} late, pehle ye</span>`:nm([...new Set(due.map(z=>accTitle(accByKey(z.acc))))]),n:dn,t:dn+due.length,v:'up',c:'#38bdf8'});
+    {const ls=locSt(id);if(ls.t)l.push({ic:'📍',b:'Locations daalo',s:nm(ls.left.map(x=>accTitle(x)+' '+locT(x)+'/'+locNeed(x))),n:ls.n,t:ls.t,a:ls.left.length?'locNew':'',v:'tgo',c:CAT.tgo[2]});}
+    if(cs.t)l.push({ic:'🥊',b:'Competitors',s:nm(cs.left.map(accTitle)),n:cs.n,t:cs.t,a:cs.left.length?'compNew':'',v:'comp',c:'#f59e0b'});}
+  {const f=fbMy(id),o=f.open.length;if(o+f.dn.length)l.push({ic:I('fb'),b:'Facebook',s:nm(f.open.map(fbNm)),n:f.dn.length,t:o+f.dn.length,v:'fb',c:'#4f9dff'});}
   return v.dw[id]=l;}
 // Jo account task Banao / Upload mein pehle se hai, dobara nahi dikhta
 const extraT=()=>tasks().filter(t=>{const x=tLinked(t)&&accByKey(t.acc);return tFor(t,ME.id)&&tLive(t)&&!(x&&(x.o.owner===ME.id||upOf(x)===ME.id));});
@@ -1720,7 +1730,7 @@ function dueLbl(v){if(v.st==='back')return ['↩ Wapas aayi','r'];const l=dueMs(
   if(l<0)return ['🔴 Late · '+dur(l),'r'];
   if(v.day!==TODAY)return ['📅 '+dayFull(v.day)+(v.time?' · '+t12(v.time):''),''];
   if(!v.time)return ['☀️ Aaj kisi bhi waqt','a'];
-  return ['⏳ '+dur(l)+' baqi',l<36e5?'a':'g'];}
+  return l<36e5?['⏳ '+dur(l)+' baqi','a']:['🕒 '+t12(v.time),'g'];}
 // "7pm, 21:30" → ['19:00','21:30']
 function parseTimes(s){const out=new Set(),re=/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/gi;let m;while((m=re.exec(String(s||'')))){let h=+m[1];const mi=+(m[2]||0),p=(m[3]||'').toLowerCase();if(p==='pm'&&h<12)h+=12;if(p==='am'&&h===12)h=0;if(h<24&&mi<60)out.add(pad2(h)+':'+pad2(mi));}return [...out].sort();}
 // Account ke upload times mein se agla khali waqt
@@ -1733,62 +1743,65 @@ function nextSlot(x,c){const ts=parseTimes(x.o.times),st=c?campPD(c):TODAY;if(!t
   return {day:st,time:''};}
 // ── Link ──
 const driveId=u=>{const m=String(u||'').match(/drive\.google\.com\/(?:file\/d\/|(?:open|uc)\?(?:[^#]*&)?id=)([\w-]{10,})/);return m?m[1]:'';};
-// ── Growth: competitor ki jis TikTok video ki awaz li, us ka link (v.snd). v.nos = apni awaz hai, sound nahi chahiye ──
-const sndX=x=>!!x&&catOf(x)==='grow',needSnd=v=>!v.camp&&sndX(accByKey(v.acc));
-// ═════════ TIKTOK GO: uploader roz utni locations daalta hai jitni us account ki roz ki videos hain. Creator har video ek location par banata hai. ═════════
-// tiktok/<account>/ops/loc/<id>: n naam, ar shehar, t qism, l link, note, created, by, v = kis video mein lagi, d = kab, bad = tag GREEN nahi nikla
-const isGo=x=>!!x&&catOf(x)==='tgo',goV=v=>!v.camp&&isGo(accByKey(v.acc)),sndV=v=>needSnd(v)||(goV(v)&&!!v.snd);
-const LOCT={h:'Hotel',r:'Resort / Spa',a:'Ghumne ki jagah'};
-const locs=x=>ents(x&&x.o.loc).map(([id,l])=>({id,...l})).filter(l=>l.n).sort((a,b)=>(+a.created||0)-(+b.created||0));
-const locFree=x=>{const l=locs(x);if(!l.length)return l;const u=new Set(OVID().filter(v=>v.acc===x.key&&v.loc).map(v=>v.loc));return l.filter(q=>!q.v&&!q.bad&&!u.has(q.id));};
-const locT=x=>locs(x).filter(l=>!l.bad&&l.created&&ymd(pkD(+l.created))===TODAY).length;
+// ── Growth aur TikTok GO: competitor ki jis TikTok video ki awaz li, us ka link (v.snd). v.nos = apni awaz hai, sound nahi chahiye ──
+const sndX=x=>!!x&&['grow','tgo'].includes(catOf(x)),needSnd=v=>!v.camp&&sndX(accByKey(v.acc));
+// ═════════ TIKTOK GO: ek location par LOCN videos banti hain, phir wo khud History mein chali jati hai. Uploader itni locations chalu rakhta hai jitni us account ki roz ki videos hain. ═════════
+// tiktok/<account>/ops/loc/<id>: n naam, ar shehar, l link, note, created, by, vs/<video id> = kis din bani, mx = kitni videos (na ho to LOCN), end = pehle band ki, bad = tag GREEN nahi nikla. v + d = purana tareeqa (ek video)
+const isGo=x=>!!x&&catOf(x)==='tgo',goV=v=>!v.camp&&isGo(accByKey(v.acc)),LOCN=10;
+// c = kitni videos bani, mx = kitni banani hain, td = aaj kitni, ld = aakhri video ka din, done = poori ya band
+const locs=x=>{const e=ents(x&&x.o.loc);if(!e.length)return [];const U={};OVID().forEach(v=>{if(v.acc===x.key&&v.loc)(U[v.loc]=U[v.loc]||{})[v.id]=v.cday||'';});
+  return e.map(([id,l])=>{const d=Object.values({...(l.v?{[l.v]:l.d||''}:{}),...U[id],...l.vs}).map(String).sort(),c=d.length,mx=+l.mx||LOCN;return {...l,id,c,mx,td:d.filter(q=>q===TODAY).length,ld:d[c-1]||'',done:!!l.end||c>=mx};}).filter(l=>l.n).sort((a,b)=>(+a.created||0)-(+b.created||0));};
+// Chalu locations. Jis par aaj video nahi bani wo pehle, taake videos sab par barabar batein
+const locFree=x=>locs(x).filter(l=>!l.bad&&!l.done).sort((a,b)=>a.td-b.td);
+const locT=x=>locFree(x).length;
 const locNeed=x=>isGo(x)&&liveAcc(x)?wantTgt(x):0;
 const locSt=id=>{const l=accounts().filter(x=>locNeed(x)&&upOf(x)===id);return {t:l.reduce((s,x)=>s+locNeed(x),0),n:l.reduce((s,x)=>s+Math.min(locNeed(x),locT(x)),0),left:l.filter(x=>locT(x)<locNeed(x))};};
 const locKey=n=>String(n||'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 const locUrl=l=>safeUrl(l.l)||'https://www.tiktok.com/search?q='+encodeURIComponent(l.n+(l.ar?' '+l.ar:''));
-const goHint=(id,p)=>{if(p.n>=p.t)return '';const n=accounts().filter(x=>liveAcc(x)&&x.o.owner===id&&isGo(x)).reduce((s,x)=>s+locFree(x).length,0);return n?`${n} location tayyar`:'Uploader ki location ka intezar';};
+const goHint=(id,p)=>{if(p.n>=p.t)return '';const n=accounts().filter(x=>liveAcc(x)&&x.o.owner===id&&isGo(x)).reduce((s,x)=>s+locT(x),0);return n?`${n} location tayyar`:'Uploader ki location ka intezar';};
 const locLine=v=>v.ln?`<div class="sub lnn">📍 <b>${esc(v.ln)}</b>${v.la?' · '+esc(v.la):''}</div>`:'';
-function locCard(x,l){const K=`data-k="${x.key}" data-id="${esc(l.id)}"`,free=!l.v&&!l.bad,mk=free&&canSubX(x)&&!isAdm();
-  return `<div class="card lc" data-id="${esc(l.id)}"><div class="row" style="gap:12px"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(l.n)}</b><div class="sub">${[l.ar&&esc(l.ar),LOCT[l.t]].filter(Boolean).join(' · ')}</div></div>${l.bad?'<span class="pp r">Tag GREEN nahi</span>':l.v?`<span class="pp g">✓ Video ${l.d?esc(dayFull(l.d)):'bani'}</span>`:''}</div>
-   ${l.note?`<div class="sub" style="margin-top:9px;white-space:pre-wrap;color:var(--t2)">${esc(l.note)}</div>`:''}
-   ${l.v?'':`<div class="row" style="margin-top:12px">${mk?`<button class="btn sm pri" data-a="vidAdd" data-k="${x.key}" data-l="${esc(l.id)}">🎬 Video submit</button>`:''}<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(locUrl(l))}" target="_blank" rel="noopener noreferrer">↗ Dekho</a>${canComp(x)?`<button class="btn sm ghost" style="margin-left:auto" data-a="locEdit" ${K} aria-label="Location badlo">✏️</button>`:''}</div>`}</div>`;}
-function locSec(x,nm){const f=locFree(x),old=locs(x).filter(l=>l.v||l.bad).reverse(),need=locNeed(x),n=locT(x),me=canComp(x)&&(isAdm()||upOf(x)===ME.id||isHeadOf('up'));
-  return sec('📍 '+(nm?esc(accTitle(x)):'Locations'),me?`<button class="btn sm ${n<need?'pri':''}" data-a="locAdd" data-k="${x.key}">＋ Location</button>`:`<span class="chip">${f.length} tayyar</span>`,
-    `<div class="sub num" style="margin-bottom:10px">Aaj daali ${n}/${need} · ${f.length} par video banani baqi</div>`+(f.length?`<div class="grid c2">${f.slice(0,30).map(l=>locCard(x,l)).join('')}</div>`:empty(me?'Abhi koi location nahi. ＋ Location dabao':'Uploader ne abhi location nahi daali'))
-    +(old.length?fold('lo'+x.key,'🗂 Pichli locations',old.length,()=>`<div class="grid c2">${old.slice(0,30).map(l=>locCard(x,l)).join('')}</div>`):''));}
-// Uploader: aaj ki locations. "＋ Add" khud us account par jata hai jahan kam hain
+const locMe=x=>canComp(x)&&(isAdm()||upOf(x)===ME.id||isHeadOf('up'));
+function locCard(x,l){const K=`data-k="${x.key}" data-id="${esc(l.id)}"`,live=!l.bad&&!l.done,mk=live&&canSubX(x)&&!isAdm(),me=locMe(x);
+  return `<div class="card lc" data-id="${esc(l.id)}"><div class="row" style="gap:12px"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(l.n)}</b><div class="sub">${[l.ar&&esc(l.ar),live?l.td?`<span style="color:#4ade80">aaj ${l.td} bani</span>`:'':l.ld&&esc(dayFull(l.ld))].filter(Boolean).join(' · ')}</div></div>${l.bad?'<span class="pp r">Tag GREEN nahi</span>':`<b class="num lcn" ${l.done?'style="color:#4ade80"':''}>${l.done?'✓ ':''}${l.c}<span>/${l.mx}</span></b>`}</div>
+   ${live?`<div class="bar" style="margin-top:12px"><i style="width:${pct(l.c,l.mx)}%;background:#2dd4bf"></i></div>${l.note?`<div class="sub" style="margin-top:9px;white-space:pre-wrap;color:var(--t2)">${esc(l.note)}</div>`:''}`:''}
+   ${live||me?`<div class="row" style="margin-top:12px">${mk?`<button class="btn sm pri" data-a="vidAdd" data-k="${x.key}" data-l="${esc(l.id)}">🎬 Video submit</button>`:''}${live?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(locUrl(l))}" target="_blank" rel="noopener noreferrer">↗ Dekho</a>`:''}${me?live?`<button class="btn sm ghost" style="margin-left:auto" data-a="locEdit" ${K} aria-label="Location badlo">✏️</button>`:`<button class="btn sm" data-a="locEdit" ${K}>↩ Dobara chalao</button>`:''}</div>`:''}</div>`;}
+function locSec(x,nm){const f=locFree(x),old=locs(x).filter(l=>l.done||l.bad).sort((a,b)=>b.ld.localeCompare(a.ld)),need=locNeed(x),me=locMe(x),mk=canSubX(x)&&!isAdm();
+  return sec('📍 '+(nm?esc(accTitle(x))+` · ${wkN(x)}/${wantTgt(x)}`:'Locations'),`<div class="row">${mk?`<button class="btn sm" data-a="vidAdd" data-k="${x.key}" data-l="+">＋ Doosri jagah</button>`:''}${me?`<button class="btn sm ${f.length<need?'pri':''}" data-a="locAdd" data-k="${x.key}">＋ Location</button>`:''}</div>`,
+    `<div class="sub num" style="margin-bottom:10px">${me?`${f.length}/${need} chalu · `:''}Har location par ${LOCN} videos, phir khud History mein</div>`+(f.length?`<div class="grid c2">${f.slice(0,30).map(l=>locCard(x,l)).join('')}</div>`:empty(me?'Abhi koi location nahi. ＋ Location dabao':'Uploader ne abhi location nahi daali'))
+    +(old.length?fold('lo'+x.key,'🗂 History',old.length,()=>`<div class="grid c2">${old.slice(0,60).map(l=>locCard(x,l)).join('')}</div>`):''));}
+// Uploader: kitni locations chalu hain. "＋ Add" khud us account par jata hai jahan kam hain
 function locBar(){if(isAdm()||!isUp())return '';const s=locSt(ME.id);if(!s.t)return '';const ok=!s.left.length;
-  return `<div class="card sec rs ${ok?'ok':''}"><div class="between"><div><b style="font-size:15px">${ok?'🎉 Locations poori':'📍 Aaj ki locations'}</b><div class="sub num">${s.n}/${s.t} aaj${ok?'':' · jitni videos, utni locations'}</div></div>${ok?'':'<button class="btn pri" data-a="locNew">＋ Add</button>'}</div><div class="bar" style="margin-top:12px"><i class="${ok?'ok':'warn'}" style="width:${pct(s.n,s.t)}%"></i></div></div>`;}
-function locNext(y,chain){const nx=chain?locSt(ME.id).left:null;if(nx&&nx.length)setTimeout(()=>{if($('#sheet').hidden)locForm(nx.find(q=>q.key===y.key)||nx[0],null,1);},40);return nx;}
-function locForm(x,l,chain){const isNew=!l;l=l||{};if(!canComp(x))return;const last=locs(x).slice(-1)[0]||{},need=locNeed(x);
-  form({title:'📍 '+esc(isNew?accTitle(x):l.n),sub:isNew?`Aaj ${locT(x)}/${need}<br><a class="btn sm" style="margin-top:10px;color:var(--tx);text-decoration:none;display:inline-flex" href="https://www.tiktok.com/tag/tiktokgostay" target="_blank" rel="noopener noreferrer">🔎 TikTok par dhoondo</a>`:'',
-    f:[{k:'n',l:'Jagah ka poora naam (jaise TikTok par hai)',v:l.n,ph:'e.g. voco Times Square'},{k:'ar',l:'Shehar',v:isNew?last.ar:l.ar,ph:'e.g. New York'},
-      {k:'t',l:'Kya hai',t:'seg',o:Object.entries(LOCT),v:l.t||'h'},{k:'g',l:'TikTok par is ka location tag GREEN hai',t:'check',v:!isNew&&!l.bad},
-      {t:'more',f:[{k:'l',l:'Link (TikTok ya booking)',v:l.l,ph:'https://…',paste:1},{k:'note',l:'Is mein khaas kya hai (creator ke liye)',t:'area',v:l.note}]}],
-    x:isNew?[{l:'Ek saath kai',go:()=>{closeSheet();A.locBulk({k:x.key});}}]:[{l:'Hatao',c:'bad',go:()=>{const c=locs(accByKey(x.key)).find(q=>q.id===l.id);if(!c||c.v){toast('Is par video ban chuki hai',1);return;}if(!confirm(l.n+' ko hatana hai?'))return;put(x.path+'/ops/loc/'+l.id,null);closeSheet();toast('Hata di');}}],
-    save:chain?'✓ Save, agli':'✓ Save',
-    go:v=>{const y=accByKey(x.key);if(!y||!canComp(y)){toast('Is account par ijazat nahi',1);return false;}
+  return `<div class="card sec rs ${ok?'ok':''}"><div class="between"><div><b style="font-size:15px">${ok?'🎉 Locations poori':'📍 Chalu locations'}</b><div class="sub num">${s.n}/${s.t}${ok?' chalu':` · ${s.t-s.n} aur daalo`}</div></div>${ok?'':'<button class="btn pri" data-a="locNew">＋ Add</button>'}</div><div class="bar" style="margin-top:12px"><i class="${ok?'ok':'warn'}" style="width:${pct(s.n,s.t)}%"></i></div></div>`;}
+// Nayi: ek ho ya das, ek hi form. Har line = ek jagah: "Naam, Shehar" (saath link ho to wo bhi)
+function locNewF(x){if(!x||!isGo(x)||!canComp(x))return;const b=Math.max(0,locNeed(x)-locT(x));
+  form({title:'📍 '+esc(accTitle(x)),sub:`${b?b+' location aur chahiye. ':''}Har line mein ek jagah.<br><a class="btn sm" style="margin-top:10px;color:var(--tx);text-decoration:none;display:inline-flex" href="https://www.tiktok.com/tag/tiktokgostay" target="_blank" rel="noopener noreferrer">🔎 TikTok par dhoondo</a>`,
+    f:[{k:'t',l:'Jagah ka naam, phir shehar',t:'area',ph:'voco Times Square, New York\nMirror Villas, Pennsylvania'},{k:'g',l:'TikTok par in ka location tag GREEN hai',t:'check'}],save:'✓ Save',
+    go:v=>{const y=accByKey(x.key);if(!y||!canComp(y)){toast('Is account par ijazat nahi',1);return false;}const have=new Set(locs(y).map(l=>locKey(l.n))),o={},now=nowMs();let n=0,sk=0;
+      v.t.split('\n').slice(0,60).forEach(r=>{const q=r.match(/https?:\/\/\S+/i),u=q&&safeUrl(q[0]),p=r.replace(/https?:\/\/\S+/gi,' ').replace(/^\s*(?:[-•*]|\d{1,2}[.)])\s*/,'').split(','),nm=p.shift().trim().slice(0,120),k=locKey(nm);if(!nm&&!q)return;if(k.length<3||have.has(k)||n>=30){sk++;return;}have.add(k);const ar=p.join(',').trim().slice(0,60);o[uid('l')]={n:nm,...(ar?{ar}:{}),...(u?{l:u}:{}),created:now+n,by:ME.id};n++;});
+      if(!n){toast(sk?'Ye pehle se list ya History mein hai, ya naam sahi nahi':'Kam se kam ek jagah likho',1);return false;}
+      if(!v.g){toast('Pehle TikTok par dekho ke tag GREEN hai. Safed tag par commission nahi milta',1);return false;}
+      upd(y.path+'/ops/loc',o);toast(`✓ ${n} location save${sk?`, ${sk} chhori (pehle se thi)`:''}`);}});}
+// Badlo, videos ki ginti barhao, pehle band karo, ya History se dobara chalao
+function locForm(x,l){if(!canComp(x))return;const off=l.done||l.bad,P=x.path+'/ops/loc/'+l.id,cur=()=>locs(accByKey(x.key)).find(q=>q.id===l.id);
+  form({title:'📍 '+esc(l.n),sub:`${l.c} video ban chuki ${l.c===1?'hai':'hain'}`,
+    f:[...(l.bad?[{k:'g',l:'Ab TikTok par is ka tag GREEN hai',t:'check'}]:[]),{k:'mx',l:'Is par kul kitni videos banani hain',t:'num',v:off&&l.c>=l.mx?l.c+LOCN:l.mx},{k:'n',l:'Jagah ka naam',v:l.n},{k:'ar',l:'Shehar',v:l.ar},
+      {t:'more',f:[{k:'l',l:'Link (TikTok ya booking)',v:l.l,ph:'https://…',paste:1},{k:'note',l:'Creator ke liye note',t:'area',v:l.note}]}],
+    x:l.c?off?[]:[{l:'Band karo',go:()=>{if(!confirm(l.n+' History mein chali jayegi. Theek hai?'))return;put(P+'/end',true);closeSheet();toast('✓ History mein chali gayi');}}]:[{l:'Hatao',c:'bad',go:()=>{const c=cur();if(!c||c.c){toast('Is par video ban chuki hai',1);return;}if(!confirm(l.n+' ko hatana hai?'))return;put(P,null);closeSheet();toast('Hata di');}}],
+    save:off?'↩ Dobara chalao':'✓ Save',
+    go:v=>{const y=accByKey(x.key),c=cur();if(!y||!canComp(y)||!c){toast('Ye location ab nahi hai',1);return;}
       if(locKey(v.n).length<3||/^https?:/i.test(v.n)){toast('Jagah ka naam likho',1);return false;}
-      if(!v.g){toast('Pehle TikTok par dekho ke tag GREEN hai. Safed tag par commission nahi milta',1);return false;}
+      if(l.bad&&!v.g){toast('Pehle TikTok par dekho ke tag GREEN hai. Safed tag par commission nahi milta',1);return false;}
+      if(v.mx<1||v.mx>200||(off&&v.mx<=c.c)){toast(off?`Is par ${c.c} ban chuki hain, us se zyada likho`:'1 se 200 tak likho',1);return false;}
       const u=v.l?safeUrl(v.l):'';if(v.l&&!u){toast('Link sahi nahi',1);return false;}
-      const du=locs(y).find(q=>q.id!==l.id&&locKey(q.n)===locKey(v.n));if(du){toast(du.v?'Is jagah par video pehle ban chuki hai':du.bad?'Ye jagah pehle GREEN nahi nikli thi':'Ye jagah pehle se list mein hai',1);return false;}
-      const o={n:v.n.slice(0,120),ar:v.ar.slice(0,60)||null,t:LOCT[v.t]?v.t:'h',l:u||null,note:v.note.slice(0,500)||null};
-      if(!isNew){const c=locs(y).find(q=>q.id===l.id);if(!c||c.v){toast('Is par video ban chuki hai',1);return;}upd(y.path+'/ops/loc/'+l.id,{...o,bad:null});toast('✓ Save');return;}
-      Object.keys(o).forEach(q=>o[q]==null&&delete o[q]);put(y.path+'/ops/loc/'+uid('l'),{...o,created:nowMs(),by:ME.id});
-      const nx=locNext(y,chain);toast(nx&&!nx.length?'🎉 Aaj ki saari locations poori':`✓ ${locT(accByKey(y.key))}/${need} location`);}});}
+      if(locs(y).some(q=>q.id!==l.id&&locKey(q.n)===locKey(v.n))){toast('Ye jagah pehle se list ya History mein hai',1);return false;}
+      upd(P,{n:v.n.slice(0,120),ar:v.ar.slice(0,60)||null,l:u||null,note:v.note.slice(0,500)||null,mx:v.mx===LOCN?null:v.mx,bad:null,end:null});toast(off?'✓ Dobara chalu':v.mx<=c.c?'✓ Poori ho gayi, History mein':'✓ Save');}});}
+// Video location par lagi. Purana tareeqa (v, d) bhi naye mein badal jata hai
+function locPut(P,l,vid){if(l&&l.vs&&l.vs[vid])return;const o={['vs/'+vid]:TODAY};if(l&&l.v){if(l.v!==vid)o['vs/'+l.v]=l.d||TODAY;o.v=null;o.d=null;}upd(P,o);}
 A_LATER.push(()=>{
-  A.locNew=()=>{const x=locSt(ME.id).left[0];if(x)locForm(x,null,1);};
-  A.locAdd=d=>{const x=accByKey(d.k);if(x&&isGo(x))locForm(x,null,upOf(x)===ME.id&&locT(x)<locNeed(x));};
-  A.locEdit=d=>{const x=accByKey(d.k),l=x&&locs(x).find(q=>q.id===d.id);if(l&&!l.v)locForm(x,l);};
+  A.locNew=()=>locNewF(locSt(ME.id).left[0]);
+  A.locAdd=d=>locNewF(accByKey(d.k));
+  A.locEdit=d=>{const x=accByKey(d.k),l=x&&locs(x).find(q=>q.id===d.id);if(l)locForm(x,l);};
   A.locCopy=d=>{const v=vidOf(d.id);if(v&&v.ln)copyTxt(v.ln,'📍 Location ka naam copy ho gaya');};
-  // Ek line = ek jagah: "Naam, Shehar"
-  A.locBulk=d=>{const x=accByKey(d.k);if(!x||!isGo(x)||!canComp(x))return;form({title:'📍 '+esc(accTitle(x)),sub:`Har line mein ek jagah: naam, phir comma, phir shehar. Aaj ${locT(x)}/${locNeed(x)}`,
-    f:[{k:'t',l:'Locations',t:'area',ph:'voco Times Square, New York\nMirror Villas, Pennsylvania'},{k:'g',l:'In sab ka location tag TikTok par GREEN hai',t:'check'}],save:'✓ Sab save karo',
-    go:v=>{const y=accByKey(x.key);if(!y||!canComp(y))return false;const have=new Set(locs(y).map(l=>locKey(l.n))),o={},now=nowMs();let n=0,sk=0;
-      v.t.split('\n').slice(0,60).forEach(r=>{const p=r.replace(/^\s*(?:[-•*]|\d{1,2}[.)])\s*/,'').split(','),nm=p.shift().trim().slice(0,120),k=locKey(nm);if(!nm)return;if(k.length<3||/^https?:/i.test(nm)||have.has(k)||n>=30){sk++;return;}have.add(k);const ar=p.join(',').trim().slice(0,60);o[uid('l')]={n:nm,...(ar?{ar}:{}),t:'h',created:now+n,by:ME.id};n++;});
-      if(!n){toast(sk?'Ye sab pehle se hain ya naam sahi nahi':'Kam se kam ek jagah likho',1);return false;}
-      if(!v.g){toast('Pehle TikTok par dekho ke tag GREEN hai. Safed tag par commission nahi milta',1);return false;}
-      upd(y.path+'/ops/loc',o);toast(`✓ ${n} location save${sk?`, ${sk} chhori (pehle se thi)`:''}`);}});};
 });
 // Share wale text se bhi link nikal leta hai. '' = khali, null = ye kisi video ya sound ka link nahi
 function sndUrl(s){s=String(s||'').trim();if(!s)return '';const m=s.match(/https?:\/\/\S+/i),r=m?m[0]:/^[\w.]*tiktok\.com\//i.test(s)?'https://'+s:s,u=ttUrl(r);if(!u)return null;const p=new URL(u);
@@ -1800,7 +1813,7 @@ function copyTxt(txt,msg){const ok=()=>toast(msg),fb=()=>{const a=document.creat
 // ── Cards ──
 function vHead(v,right){const x=accByKey(v.acc),C=x?CAT[catOf(x)]:['📱','','#566074'],mb=x&&mobName(x.a.mobile);
   return `<div class="between" style="align-items:flex-start"><div class="row" style="min-width:0"><div class="av" style="background:${C[2]}33;color:${C[2]};font-size:18px">${C[0]}</div><div style="min-width:0"><b style="font-size:15.5px;word-break:break-word">${x?esc(accTitle(x)):'Account nahi mila'}</b>
-    <div class="sub">${x&&x.o.label?esc(x.a.name):''}${mb?`<div class="vph">📱 ${esc(mb)}</div>`:''}</div></div></div>${right}</div>`;}
+    <div class="sub vhs">${x&&x.o.label?`<span>${esc(x.a.name)}</span>`:''}${mb?`<span class="vph">📱 ${esc(mb)}</span>`:''}</div></div></div>${right}</div>`;}
 function vCamp(v){const c=campOf(v.camp);if(!c)return '';
   return `<div class="vcamp">🎮 <b>${esc(c.name)}</b>${c.game?' · '+esc(c.game):''} · ⏳ ${c.deadline?(c.deadline<TODAY?'<span style="color:#f87171">deadline guzar gayi</span>':c.deadline===TODAY?'<span style="color:#fbbf24">aaj aakhri din</span>':esc(dayFull(c.deadline))+' tak'):'—'}${campSoon(c)?`<div style="margin-top:4px;color:#fcd34d;font-weight:700">🔔 Ye campaign ${esc(whenLbl(campDay(c)))} aayegi, us se pehle post na karo</div>`:''}${c.note?`<div style="white-space:pre-wrap;margin-top:4px">${esc(c.note)}</div>`:''}</div>`;}
 // Seedha download: na naya tab, na Drive app, na 100 MB wali warning. (Google code se video uthane nahi deta, sirf link se.)
@@ -1812,17 +1825,17 @@ const LS_ST='j2aops_steps_v1',stGet=()=>{try{return JSON.parse(localStorage.getI
 const stOf=v=>{const r=stGet()[v.id]||{};return {s:!!v.snd&&r.s===v.snd,d:!!r.d&&r.d===linkKey(v.link)};};
 function stSet(v,k){const o=stGet(),op=new Set([...OVID(),...fbAll()].map(q=>q.id));Object.keys(o).forEach(i=>{if(!op.has(i))delete o[i];});o[v.id]={...o[v.id],[k]:k==='s'?v.snd:linkKey(v.link)};try{localStorage.setItem(LS_ST,JSON.stringify(o));}catch(e){}setTimeout(render,350);}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
-// Uploader: 1 sound (sirf Growth) → 2 video + caption → 3 posted. Agla qadam roshan, ho chuka ✓
-function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc),sg=sndV(v)&&safeUrl(v.snd),s=sg?1:0,st=stOf(v),nw=sg&&!st.s?1:u&&!st.d?2:3,no=(ok,n)=>ok?'✓ ':n+' · ';
+// Uploader: 1 sound (Growth aur TikTok GO) → 2 video + caption → 3 posted. Agla qadam roshan, ho chuka ✓
+function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc),sg=needSnd(v)&&safeUrl(v.snd),s=sg?1:0,st=stOf(v),nw=sg&&!st.s?1:u&&!st.d?2:3,no=(ok,n)=>ok?'✓ ':n+' · ';
   return `<div class="card vc ${c==='r'?'hot':''}">${vHead(v,`<span class="pp ${c}" style="font-size:11.5px">${t}</span>`)}
    ${v.editAt&&v.editAt-(+v.created||0)>1000?'<div style="margin-top:8px"><span class="pp a" style="font-size:11px">✏️ Creator ne badli hai, nayi wali lo</span></div>':''}
-   ${v.time&&v.day===TODAY?`<div class="sub" style="margin-top:6px">🕒 Post ka waqt: <b style="color:var(--tx)">${t12(v.time)}</b></div>`:''}
+
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(x&&upOf(x)?mName(upOf(x)):'uploader set nahi')}</div>`:''}
    ${vCamp(v)}<div class="vbd">${vThumb(v)}<div style="flex:1;min-width:0">${v.title?`<div style="margin-top:10px;font-weight:700">${esc(v.title)}</div>`:''}<div class="vcap">${esc(v.cap)}</div></div></div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}
    ${needSnd(v)&&!v.snd&&!v.nos?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">🎵 Sound ka link nahi aaya, creator se maango</span></div>':''}
-   ${v.ln?`<div class="vloc"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(v.ln)}</b><div class="sub">${v.la?esc(v.la)+' · ':''}Post par yehi GREEN location tag lagao</div></div><button class="btn sm" data-a="locCopy" data-id="${K}">Copy</button></div>`:goV(v)?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">📍 Location nahi aayi, creator se maango</span></div>':''}
+   ${v.ln?`<div class="vloc"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(v.ln)}</b><div class="sub">${v.la?esc(v.la)+' · ':''}<span style="color:#4ade80">GREEN tag</span></div></div><button class="btn sm" data-a="locCopy" data-id="${K}">Copy</button></div>`:goV(v)?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">📍 Location nahi aayi, creator se maango</span></div>':''}
    ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${sg?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(sg)}" target="_blank" rel="noopener noreferrer">🎵 Competitor video</a>`:''}${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:'<span class="pp r">Link kharab</span>'}<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`:`
-   <div class="vst two">${sg?`<a class="btn snd ${nw===1?'now':st.s?'dn':''}" data-st="s" data-id="${K}" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>${no(st.s,1)}🎵 Sound kholo</span><small>TikTok par sound save karo, phir usi par video post karo</small></a>`:''}${u?`<a class="btn ${nw===2?'now':st.d?'dn':''}" data-st="d" data-id="${K}" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">${no(st.d,s+1)}⬇️ Video + caption${st.d?' dobara':''}</a>${IOS&&st.d?'<div class="sub" style="text-align:center">iPhone: Files kholo → video → Share → <b>Save Video</b>, phir TikTok mein aa jayegi</div>':''}`:'<span class="btn bad">Link kharab</span>'}
+   <div class="vst two">${sg?`<a class="btn snd ${nw===1?'now':st.s?'dn':''}" data-st="s" data-id="${K}" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>${no(st.s,1)}🎵 Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:''}${u?`<a class="btn ${nw===2?'now':st.d?'dn':''}" data-st="d" data-id="${K}" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">${no(st.d,s+1)}⬇️ Video + caption</a>${IOS&&st.d?'<div class="sub" style="text-align:center">iPhone: Files kholo → video → Share → <b>Save Video</b>, phir TikTok mein aa jayegi</div>':''}`:'<span class="btn bad">Link kharab</span>'}
     <button class="btn ${nw===3?'pri now':''}" data-a="vidPost" data-id="${K}">${s+2} · ✓ Post ho gayi</button></div>
    <div class="between" style="margin-top:8px"><div class="row"><button class="btn sm ghost" style="padding:0 8px" data-a="vidCopy" data-id="${K}">📋 Caption</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div><div class="row">${isAdm()?`<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button>`:''}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai</button></div></div></div>`}`;}
 // Creator: bheji hui video ka haal
@@ -1833,7 +1846,7 @@ function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=du
    ${locLine(v)||(goV(v)?'<div class="sub" style="color:#fbbf24">📍 Location baqi, Edit se chuno</div>':'')}
    <div class="sub" style="margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.cap)}</div>
    ${needSnd(v)?`<div style="margin-top:8px">${v.snd?`<a class="pp g" style="font-size:11.5px;text-decoration:none" href="${esc(safeUrl(v.snd))}" target="_blank" rel="noopener noreferrer">🎵 Competitor video ↗</a>`:v.nos?'<span class="pp" style="font-size:11.5px">🎙 Apni awaz</span>':'<span class="pp a" style="font-size:11.5px">🎵 Sound ka link baqi, Edit se daalo</span>'}</div>`:''}
-   <div class="row" style="margin-top:12px;flex-wrap:wrap">${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`;}
+   <div class="row" style="margin-top:12px;flex-wrap:wrap">${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" style="padding:0 12px" data-a="vidDel" data-id="${K}" aria-label="Hatao">${I('trash','#f87171')}</button></div></div>`;}
 function doneCard(v){const u=safeUrl(v.url),mine=canPostV(v)||v.by===ME.id,own=isAdm()||isHeadOf('up');
   return `<div class="card vc">${vHead(v,`<span class="pp g">✓ ${v.postedAt?t12(hhmm(v.postedAt)):'Post'}</span>`)}
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(mName(v.by))}</div>`:''}${v.camp&&campOf(v.camp)?`<div class="sub" style="margin-top:4px">🎮 ${esc(campOf(v.camp).name)}</div>`:''}
@@ -1848,7 +1861,7 @@ const histHtml=fn=>{const l=DAYS.flatMap(d=>DVID(d)).filter(fn).sort((a,b)=>(+b.
 
 // ── Creator ka hissa ──
 function mkRow(x,o){const t=o?o.t:wantTgt(x),sp=isSplit(x),q=OVID().filter(v=>v.acc===x.key&&v.st!=='back').length,n=o?o.n:wkN(x),ok=t>0&&n>=t;
-  return `<div class="card" style="padding:12px 14px"><div class="between"><div style="min-width:0"><b>${esc(accTitle(x))}</b><div class="sub">${ok?'<span style="color:#4ade80">✓ Aaj ka poora</span>':t?`<span style="color:#fbbf24">🎬 ${t-n} aur ${sp?'banani':'post karni'} hain</span>`:'Roz ka target nahi, campaign se kaam aata hai'}${q?` · 📤 ${q} upload queue mein`:''}</div></div>
+  return `<div class="card" style="padding:12px 14px"><div class="between"><div style="min-width:0"><b>${esc(accTitle(x))}</b><div class="sub">${ok?'<span style="color:#4ade80">✓ Aaj ka poora</span>':q?'':t?'':'Sirf campaigns'}${q?`${ok?' · ':''}📤 ${q} upload baqi`:''}</div></div>
     <div class="row">${canSubX(x)?`<button class="btn sm pri" data-a="vidAdd" data-k="${x.key}">🎬 Video submit</button>`:''}</div></div>
    ${t?`<div class="pr" style="grid-template-columns:1fr 44px"><div class="bar"><i class="${ok?'ok':''}" style="width:${pct(n,t)}%"></i></div><span class="r num">${n}/${t}</span></div>`:''}</div>`;}
 // ═════════ CAMPAIGN PLAN: aaj kaunsi, kal kaunsi, sab se pehle kaunsi ═════════
@@ -1946,7 +1959,7 @@ function progBody(id,k){
   if(k==='stock')return stockHtml(id);
   if(k==='gaming'){const g=gamDay(id);return isAdm()?(g.now.length||g.next.length?planHtml([...g.now,...g.next],'w'+id):'')+(g.x.length?`<div class="grid c2 sec">${g.x.map(e=>mkRow(e.x,e)).join('')}</div>`:''):gamBody(g.now,g.next,g.x);}
   const l=accounts().filter(x=>liveAcc(x)&&x.o.owner===id&&catOf(x)===k).sort((a,b)=>(wkN(a)>=wantTgt(a))-(wkN(b)>=wantTgt(b))||accTitle(a).localeCompare(accTitle(b)));
-  return l.length?`<div class="grid c2 sec">${l.map(x=>mkRow(x)).join('')}</div>`+(k==='tgo'?l.map(x=>locSec(x,l.length>1)).join(''):''):'';}
+  return !l.length?'':k==='tgo'&&!isAdm()?l.map(x=>locSec(x,l.length>1)).join(''):`<div class="grid c2 sec">${l.map(x=>mkRow(x)).join('')}</div>`+(k==='tgo'?l.map(x=>locSec(x,l.length>1)).join(''):'');}
 function mkProg(k){const p=progs(ME.id).find(q=>q.k===k),s=k==='stock'?stSum(ME.id):null;if(!p&&!s){OPEN.make=null;return V.make();}
   const n=s?s.n:p.n,t=s?s.g:p.t,ok=t>0&&n>=t,c=s?'#38bdf8':p.c;
   return `<div class="hero" style="--hc:${c}"><div class="row" style="gap:16px;position:relative">${ring(pct(n,t),ok?'#22c55e':c,84,`<b class="num" style="font-size:20px">${n}/${t}</b>`,7)}<div style="min-width:0"><h2>${s?'📦 Stock':p.ic+' '+p.nm}</h2><div class="sub">${ok?'🎉 Poora ho gaya':s?'Naye account ke liye pehle se':t?t-n+' video aaj baqi':'Aaj kuch nahi'}</div></div></div></div>${progBody(ME.id,k)}`;}
@@ -1979,10 +1992,9 @@ function upAccHtml(id){const l=upAccs(id);return l.length?`<div class="grid c2 s
   return `<div class="card"><div class="between"><div style="min-width:0"><b>${CAT[catOf(x)][0]} ${esc(accTitle(x))}</b><div class="sub">${x.o.label?esc(x.a.name)+' · ':''}${REG[x.reg]}${mb?' · 📱 '+esc(mb):''}</div></div><span class="pp ${q?'a':'g'}">${q?q+' baqi':'✓ Khali'}</span></div><div class="sub" style="margin-top:8px">✓ Aaj post ${n}${t?'/'+t:''} · 🕒 ${ts.length?ts.map(t12).join(', '):'waqt set nahi'}</div></div>`;}).join('')}</div>`:`<div class="sec">${empty('Abhi koi account aap ke sath link nahi. Admin 🔗 Links se karega.')}</div>`;}
 function upCampHtml(id){const ks=new Set(upAccs(id).map(x=>x.key)),l=campaigns().filter(c=>campAct(c)&&(ks.has(c.acc)||c.by===ME.id));
   return planHtml(l,'u')+`<button class="fab" data-a="campAdd">＋ Campaign</button>`;}
-V.up=()=>{const id=isHeadOf('up')?null:ME.id,q=upVids(id),nx=q.filter(v=>!isLate(v)).sort((a,b)=>dueMs(a)-dueMs(b))[0],late=q.filter(isLate).length,dn=DVID(TODAY).filter(v=>id===null||v.by===id).length;
+V.up=()=>{const id=isHeadOf('up')?null:ME.id,q=upVids(id);
   const tabs=[['q','📤 Upload · '+q.filter(v=>v.day<=TODAY).length],['camp','🎮 Campaigns'],['hist','🗂 History']];
-  return hero('up','',[[q.filter(v=>v.day<=TODAY).length,'Aaj post karni hain','#fbbf24'],[late,'Late',late?'#f87171':''],[dn,'Aaj post ho gayin','#4ade80'],[nx?(nx.time?(nx.day===TODAY?t12(nx.time):dayFull(nx.day)):'Abhi'):'—','Agli video']])
-   +`<div class="seg2 sec">${tabs.map(([k,t])=>`<button data-a="upTab" data-v="${k}" class="${UT===k?'on':''}">${t}</button>`).join('')}</div>`
+  return `<div class="seg2">${tabs.map(([k,t])=>`<button data-a="upTab" data-v="${k}" class="${UT===k?'on':''}">${t}</button>`).join('')}</div>`
    +(UT==='camp'?upCampHtml(id):UT==='hist'?`<div class="sec">${histHtml(v=>id===null||v.by===id)}</div>`:upQueue(id));};
 
 // ── Admin: poori pipeline + kaun kis ke sath ──
@@ -2667,26 +2679,26 @@ A.vidPick=()=>{const l=accounts().filter(canSubX),C0=campaigns().filter(c=>campA
 A.vidAdd=d=>{const c=d.c?campOf(d.c):null,x=accByKey(c?c.acc:d.k);if(!x){toast(c?'Is campaign ka account chuna nahi gaya':'Account nahi mila',1);return;}
   if(c?!canSubC(c):!canSubX(x)){toast('Ye account aap ke paas nahi',1);return;}const h=c&&hotLock(c);if(h){toast('🔒 Pehle '+h.name+' poori karo',1);return;}vidForm(x,c,null,d.l);};
 A.vidEdit=d=>{const v=vidOf(d.id);if(!v||!canEditV(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}vidForm(x,campOf(v.camp),v);};
-function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back';
+function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>[l.id,l.n+(l.ar?', '+l.ar:'')+` (${l.c}/${l.mx})`];
   const cs=campaigns().filter(q=>q.acc===x.key&&((campAct(q)&&campLeft(q)>0&&canSubC(q)&&(!mkB(q)||canPlan(q))&&!hotLock(q))||q.id===v.camp||(c&&q.id===c.id)));
   const sl=isNew||bk?nextSlot(x,c):{day:v.day,time:v.time||''},alt=isNew?[]:accounts().filter(y=>liveAcc(y)&&y.o.owner===v.maker&&isSplit(y)===isSplit(x)&&isGo(y)===isGo(x));
-  const pt=c?+c.req||0:wantTgt(x),pn=c?pt-campLeft(c):wkN(x),sg=[x,...alt].some(sndX),sif=cs.length?{if:['camp','']}:{},go=isGo(x),lf=go?locs(x).filter(l=>l.id===v.loc||locFree(x).some(q=>q.id===l.id)):[],l0=!go?'':lf.some(l=>l.id===(v.loc||lid))?v.loc||lid:v.ln?'=':(lf[0]||{id:'+'}).id;
+  const pt=c?+c.req||0:wantTgt(x),pn=c?pt-campLeft(c):wkN(x),sg=[x,...alt].some(sndX),sif=cs.length?{if:['camp','']}:{},go=isGo(x),lf=go?[...locs(x).filter(l=>l.id===v.loc),...locFree(x).filter(l=>l.id!==v.loc)]:[],l0=!go?'':lid==='+'?'+':lf.some(l=>l.id===(v.loc||lid))?v.loc||lid:v.ln?'=':(lf[0]||{id:'+'}).id;
   form({title:(isNew?'🎬 ':'✏️ ')+esc(accTitle(x)),draft:isNew?'v'+x.key+(c?c.id:go?l0:''):'',sub:(isNew&&pt?`<b class="num" style="color:var(--tx)">${c?'🎮 '+esc(c.name)+' · ':'Aaj · '}${pn}/${pt}</b>`:'')+(isNew&&c&&sl.day>TODAY?` · 📅 ${esc(dayFull(sl.day))} ko post hogi`:'')+(c&&c.note?'<br>📋 '+esc(c.note):''),
     f:[...(cs.length?[{k:'camp',l:'🎮 Campaign',t:'select',o:[['','Normal video'],...cs.map(q=>[q.id,q.name])],v:c?c.id:(v.camp||'')}]:[]),
       ...(sg?[{k:'snd',l:'🎵 Competitor ki video ka link (jis ki awaz li)',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1,...sif},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos,...sif}]:[]),
-      ...(go?[{k:'loc',l:'📍 Kis location ki video hai',t:'select',o:[...(l0==='='?[['=',v.ln]]:[]),...lf.map(l=>[l.id,l.n+(l.ar?' · '+l.ar:'')]),['+','Doosri jagah, naam khud likho']],v:l0,...sif},{k:'locn',l:'Jagah ka naam, shehar',ph:'voco Times Square, New York',if:['loc','+']}]:[]),
+      ...(go&&!lf.length&&l0==='+'?[{k:'locn',l:'📍 Jagah ka naam, shehar',ph:'voco Times Square, New York',...sif}]:go?[{k:'loc',l:'📍 Kis location ki video hai',t:'select',o:[...(l0==='='?[['=',v.ln]]:[]),...lf.map(LO),['+','Doosri jagah, naam khud likho']],v:l0,...sif},{k:'locn',l:'Jagah ka naam, shehar',ph:'voco Times Square, New York',if:['loc','+']}]:[]),
       {k:'link',l:'📁 Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1},{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap},
-      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{t:'row',f:[{k:'day',l:'📅 Kis din post ho',t:'date',v:sl.day},{k:'time',l:'🕒 Waqt',t:'time',v:sl.time}]},...(go?[{k:'gsnd',l:'Sound ka TikTok link (ho to)',v:v.snd,paste:1}]:[]),{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note}]}],
+      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{t:'row',f:[{k:'day',l:'📅 Kis din post ho',t:'date',v:sl.day},{k:'time',l:'🕒 Waqt',t:'time',v:sl.time}]},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note}]}],
     save:isNew?'📤 Bhejo':bk?'📤 Dobara bhejo':'✓ Save',
     go:f=>{{const q=f.camp&&!(f.acc&&f.acc!==x.key)&&campOf(f.camp);if(q&&isNew&&(!c||q.id!==c.id)&&f.day<campPD(q)){f.day=campPD(q);toast('📅 '+dayFull(f.day)+' ko post hogi');}if(q&&campSoon(q)&&f.day<campDay(q)){f.day=campDay(q);toast('📅 Post ka din '+dayFull(f.day)+' rakha, campaign tab aayegi');}}
       const y=f.acc&&f.acc!==x.key?accByKey(f.acc):x,mv=y!==x,camp=mv?'':(f.camp||''),u=safeUrl(f.link),cc=camp?campOf(camp):null,moved=isNew||bk||f.day!==v.day||f.time!==(v.time||'');
-      const gs=!camp&&sndX(y)&&sg,nos=gs&&!!f.nos,gl=!camp&&go,snd=gl?sndUrl(f.gsnd):gs&&!nos?sndUrl(f.snd):'';
+      const gs=!camp&&sndX(y)&&sg,nos=gs&&!!f.nos,gl=!camp&&go,snd=gs&&!nos?sndUrl(f.snd):'';
       // Location: list se, ya khud likhi hui. LN = video par likhi jane wali jagah
-      let LN=null,LI=null;if(gl){if(snd===null){toast('Sound ka link sahi nahi. TikTok se Share, Copy link',1);return false;}
+      let LN=null,LI=null;if(gl){
         const X=accByKey(x.key);if(f.loc==='='&&v.ln)LN={n:v.ln,ar:v.la,l:v.ll};
-        else if(f.loc==='+'){const p=String(f.locn||'').split(','),nm=p.shift().trim().slice(0,120);if(locKey(nm).length<3){toast('📍 Jagah ka naam likho',1);return false;}const ex=locs(X).find(l=>locKey(l.n)===locKey(nm));if(ex&&ex.bad){toast('Is jagah ka tag GREEN nahi nikla tha, doosri chuno',1);return false;}if(ex&&ex.v&&ex.v!==v.id){toast('Is jagah par video pehle ban chuki hai',1);return false;}LN=ex||{n:nm,ar:p.join(',').trim().slice(0,60)};LI=ex?ex.id:'+';}
-        else{LN=locs(X).find(l=>l.id===f.loc);if(!LN||LN.bad||(LN.v&&LN.v!==v.id)||(LN.id!==v.loc&&!locFree(X).some(l=>l.id===LN.id))){toast('📍 Doosri location chuno',1);return false;}LI=LN.id;}
-        if(mv&&LI)LI='+';}
+        else if((f.loc||'+')==='+'){const p=String(f.locn||'').split(','),nm=p.shift().trim().slice(0,120);if(locKey(nm).length<3){toast('📍 Jagah ka naam likho',1);return false;}const ex=locs(X).find(l=>locKey(l.n)===locKey(nm));if(ex&&ex.bad){toast('Is jagah ka tag GREEN nahi nikla tha, doosri chuno',1);return false;}if(ex&&ex.done&&ex.id!==v.loc){toast(`Is jagah par ${ex.c} videos ho chuki hain, doosri chuno`,1);return false;}LN=ex||{n:nm,ar:p.join(',').trim().slice(0,60)};LI=ex?ex.id:'+';}
+        else{LN=locs(X).find(l=>l.id===f.loc);if(!LN||LN.bad||(LN.done&&LN.id!==v.loc)){toast('📍 Doosri location chuno',1);return false;}LI=LN.id;}
+        if(mv&&LI){const q=locs(y).find(l=>locKey(l.n)===locKey(LN.n));LI=q?q.id:'+';}}
       if(gs&&!nos&&!snd){toast(snd===null?'Ye TikTok video ka link nahi. Video kholo, Share, Copy link':'🎵 Competitor ki video ka link daalo',1);return false;}
       if(!u){toast('Google Drive ka link daalo',1);return false;}
       if(/\/folders\//.test(u)){toast('Ye folder ka link hai, video ka link daalo',1);return false;}
@@ -2700,20 +2712,21 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back';
       if(dup.length&&!confirm('Yahi video doosre account par bhi hai. Phir bhi bhejni hai?'))return false;
       const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null,ln:LN?LN.n:null,la:LN&&LN.ar||null,ll:LN&&LN.l||null};
       const nid=LI==='+'?uid('l'):LI;o.loc=nid||null;
-      const locSave=vid=>{if(!LN||!nid)return;const P=y.path+'/ops/loc/'+nid;if(LI==='+'){const q={n:LN.n,ar:LN.ar||null,l:LN.l||null,t:LN.t||null,note:LN.note||null,created:nowMs(),by:ME.id,v:vid,d:TODAY};Object.keys(q).forEach(k=>q[k]==null&&delete q[k]);put(P,q);}else upd(P,{v:vid,d:TODAY});};
+      const locSave=vid=>{if(!LN||!nid)return;const P=y.path+'/ops/loc/'+nid;if(LI==='+'){const q={n:LN.n,ar:LN.ar||null,l:LN.l||null,note:LN.note||null,created:nowMs(),by:ME.id,vs:{[vid]:TODAY}};Object.keys(q).forEach(k=>q[k]==null&&delete q[k]);put(P,q);}else locPut(P,(accByKey(y.key).o.loc||{})[nid],vid);};
       if(isNew){const mk=(cc?campMk(cc):x.o.owner)||ME.id,cr=member(mk)&&upOf(x)&&upOf(x)!==mk?mk:null,n={...o,acc:x.key,maker:mk,cday:TODAY,created:nowMs(),cr,upl:isSplit(x)?upOf(x):null,sep:camp&&dualC(x)?1:null};Object.keys(n).forEach(k=>n[k]==null&&delete n[k]);
         const vid=uid('v');put('work/ops/vids/open/'+vid,n);locSave(vid);if(cr){memInc(cr,1);if(!n.sep)mkInc(cr,x.key,TODAY,1);}
         // Isi account ki agli video ka form khud khul jata hai
         const nc=camp?campOf(camp):null,T0=nc?+nc.req||0:wantTgt(x),L0=nc?campLeft(nc):T0-wkN(accByKey(x.key));
-        if(L0>0&&!isAdm()){toast(`✓ ${T0-L0}/${T0} bhej di, agli daalo`);setTimeout(()=>{if($('#sheet').hidden)A.vidAdd(nc?{c:nc.id}:{k:x.key});},40);}else toast(T0&&L0===0?'🎉 '+esc(nc?nc.name:accTitle(x))+' poora ho gaya':'✓ Bhej di');return;}
+        const LD=nid&&locs(accByKey(y.key)).find(l=>l.id===nid),LT=LD&&LD.done&&LD.c===LD.mx?`🎉 ${LD.n}: ${LD.c} videos poori, History mein chali gayi`:'';
+        if(L0>0&&!isAdm()){toast(LT||`✓ ${T0-L0}/${T0} bhej di, agli daalo`);setTimeout(()=>{if($('#sheet').hidden)A.vidAdd(nc?{c:nc.id}:{k:x.key});},40);}else toast(LT||(T0&&L0===0?'🎉 '+esc(nc?nc.name:accTitle(x))+' poora ho gaya':'✓ Bhej di'));return;}
       const cur=vidOf(v.id);if(!cur){toast('Ye video upload ho chuki hai, ab nahi badal sakti',1);return;}
       if(linkKey(u)!==linkKey(cur.link)||moved)o.sentAt=nowMs();
       if(mv)o.acc=y.key;if(isSplit(y))o.upl=upOf(y);o.editAt=nowMs();
       const ns=!!(camp&&dualC(y));o.sep=ns?1:null;
       if(cur.cr&&(cur.st==='back'||mv||ns!==!!cur.sep)){if(cur.st!=='back'&&!cur.sep)mkInc(cur.cr,cur.acc,cur.cday,-1);if(!ns)mkInc(cur.cr,y.key,cur.cday,1);}
       if(cur.loc&&(cur.loc!==nid||mv))locDrop(cur);upd('work/ops/vids/open/'+v.id,o);locSave(v.id);toast(cur.st==='back'?'✓ Dobara bhej di':'✓ Badal gayi, uploader ko nayi dikhegi');}});}
-// Video hat gayi ya us ki jagah badli: wo location dobara khali
-function locDrop(v){const x=accByKey(v.acc),l=x&&v.loc&&(x.o.loc||{})[v.loc];if(l&&l.v===v.id)upd(x.path+'/ops/loc/'+v.loc,{v:null,d:null});}
+// Video hat gayi ya us ki jagah badli: us location ki ginti ek kam
+function locDrop(v){const x=accByKey(v.acc),l=x&&v.loc&&(x.o.loc||{})[v.loc];if(!l)return;const P=x.path+'/ops/loc/'+v.loc;if(l.v===v.id)upd(P,{v:null,d:null});if(l.vs&&l.vs[v.id])put(P+'/vs/'+v.id,null);}
 // Video hatao: banane wala post hone se pehle, admin aaj post hui bhi. Record "bin" mein rehta hai, usi din wapas aa sakti hai
 const rmForm=(t,sub,go)=>form({title:t,sub,f:[{k:'r',l:'Kyun hata rahe ho',t:'select',o:['Video kharab hai','Ghalti se chali gayi','Galat account ki thi','Doosri wajah'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)'}],save:'Haan, hatao',go:f=>go(f.r==='Doosri wajah'?(f.t||f.r):f.r+(f.t?': '+f.t:''))});
 const rmTag=why=>({rmBy:ME.role==='member'?ME.id:'admin',rmAt:nowMs(),rmWhy:why});
@@ -2724,7 +2737,7 @@ A.vidDel=d=>{const pst=()=>isAdm()?DVID(TODAY).find(q=>q.id===d.id):null,v=vidOf
     upd('work/ops/vids',{[(n?'open/':'done/'+TODAY+'/')+z.id]:null,['bin/'+z.id]:o});if(!n)vidCount(z,-1,z.by);locDrop(z);
     if(z.cr&&z.cday===TODAY&&!z.stk)memInc(z.cr,-1);if(z.cr&&z.st!=='back'&&!z.sep)mkInc(z.cr,z.acc,z.cday,-1);toast('✓ Hata di');});};
 A.vidRest=d=>{const v=binL().find(q=>q.id===d.id);if(!v||!canRest(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}
-  const o=bare(v);['rmBy','rmAt','rmWhy','wp'].forEach(k=>delete o[k]);if(o.loc){const l=(x.o.loc||{})[o.loc];if(l&&!l.v&&!l.bad)upd(x.path+'/ops/loc/'+o.loc,{v:v.id,d:TODAY});else ['loc','ln','la','ll'].forEach(k=>delete o[k]);}
+  const o=bare(v);['rmBy','rmAt','rmWhy','wp'].forEach(k=>delete o[k]);if(o.loc){const l=(x.o.loc||{})[o.loc];if(l&&!l.bad)locPut(x.path+'/ops/loc/'+o.loc,l,v.id);else ['loc','ln','la','ll'].forEach(k=>delete o[k]);}
   upd('work/ops/vids',{['open/'+v.id]:o,['bin/'+v.id]:null});if(o.cr&&o.cday===TODAY&&!o.stk)memInc(o.cr,1);if(o.cr&&o.st!=='back'&&!o.sep)mkInc(o.cr,o.acc,o.cday,1);toast('✓ Wapas list mein aa gayi');};
 A.binGo=()=>{VT='hist';FOLD.add('abin');A.go({v:'vid'});};
 // ── Facebook ──
@@ -2750,7 +2763,7 @@ A.fbDel=d=>{const v=fbOf(d.id);if(!canFb(v)||v.st==='done')return;rmForm('Video 
 A.fbRest=d=>{const v=fbBin().find(q=>q.id===d.id);if(!v||!canRest(v))return;upd('work/ops/fb/'+v.id,{removed:null,rmBy:null,rmAt:null,rmWhy:null});toast('✓ Wapas aa gayi');};
 A.vidCopy=d=>{const v=vidOf(d.id);if(v)copyTxt(v.cap||'','📋 Caption copy ho gaya');};
 A.vidBack=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;form({title:'↩ Video wapas bhejo',sub:'Banane wale ko wajah dikhegi, wo theek karke dobara bhejega.',
-  f:[{k:'r',l:'Kya masla hai',t:'select',o:['Drive link nahi khul raha','Caption ghalat hai',...(sndV(v)?['Sound ka link nahi ya kharab hai']:[]),...(goV(v)?['Location ka tag GREEN nahi']:[]),'Video ki quality kharab hai','Ghalat account ki video hai','Campaign ke rules poore nahi','Doosri wajah (neeche likho)'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)',t:'area'}],save:'Wapas bhejo',
+  f:[{k:'r',l:'Kya masla hai',t:'select',o:['Drive link nahi khul raha','Caption ghalat hai',...(needSnd(v)?['Sound ka link nahi ya kharab hai']:[]),...(goV(v)?['Location ka tag GREEN nahi']:[]),'Video ki quality kharab hai','Ghalat account ki video hai','Campaign ke rules poore nahi','Doosri wajah (neeche likho)'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)',t:'area'}],save:'Wapas bhejo',
   go:f=>{const oth=f.r.startsWith('Doosri');if(oth&&!f.t){toast('Wajah likho',1);return false;}const nw=vidOf(v.id);if(!nw)return;if(nw.cr&&nw.st!=='back'&&!nw.sep)mkInc(nw.cr,nw.acc,nw.cday,-1);upd('work/ops/vids/open/'+v.id,{st:'back',why:oth?f.t:f.r+(f.t?': '+f.t:''),backAt:nowMs()});if(f.r.startsWith('Location')&&nw.loc){const q=accByKey(nw.acc);if(q&&(q.o.loc||{})[nw.loc])put(q.path+'/ops/loc/'+nw.loc+'/bad',true);}toast('↩ Banane wale ko wapas chali gayi');}});};
 // Ek video ki ginti: account + uploader + campaign (n = 1 ya −1)
 function vidCount(v,n,w){
@@ -2877,7 +2890,7 @@ async function tryLogin(){
 }
 function enter(u){ME={...u,ts:nowMs()};localStorage.setItem(LS_U,JSON.stringify(ME));$('#lg-msg').textContent='';$('#login').hidden=true;$('#app').hidden=false;VIEW='home';render();
   // Is device par pehli dafa: 3 qadam mein kaam samjhao (ek hi dafa)
-  try{const k='j2aops_intro_v1',o=JSON.parse(localStorage.getItem(k)||'{}')||{};if(!o[ME.id]){o[ME.id]=1;localStorage.setItem(k,JSON.stringify(o));if(!SH)A.guide();}}catch(e){}}
+}
 
 // ═════════ BOOT ═════════
 (function boot(){
