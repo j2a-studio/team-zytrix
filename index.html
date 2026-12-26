@@ -526,6 +526,7 @@ nav svg{stroke-width:2}nav button{color:var(--t3);font-weight:600}nav button.on 
 .fbh{display:flex;align-items:center;gap:12px}.fbh .sic{color:#4f9dff;background:#4f9dff1f}.fbh>div{flex:1;min-width:0}.fbh b,.fbr b{word-break:break-word}.fbr{display:flex;align-items:center;gap:10px;padding:12px}.fbr>div{flex:1;min-width:0}.fbr .sub{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fbr .btn{flex:none;color:var(--tx);text-decoration:none}
 .stp.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
 
+
 </style>
 </head>
 <body>
@@ -800,7 +801,7 @@ function presence(){if(!fbReady||!ME||PRES===ME.id)return;PRES=ME.id;const r=db.
 const isOnline=id=>!!getIn(OPS(),['online',id]);
 // Raat 12 baje din badle to app khud naya din shuru kare
 // (Aaj ke campaigns / "sirf aaj" tasks kal khud "Kal" mein chale jate hain — din badalte hi reload)
-function dayCheck(){if(ymd()!==TODAY&&(!SH||SH.gate)&&!PK_BUSY&&canReload()){cacheNow();location.reload();}}
+function dayCheck(){if(ymd()!==TODAY&&!SH&&!PK_BUSY&&canReload()){cacheNow();location.reload();}}
 setInterval(dayCheck,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck();});
 window.addEventListener('focus',dayCheck);
@@ -819,7 +820,7 @@ function setSync(s){const e=$('#sync');if(e)e.className='sync '+(s||'');}
 function waitFb(){return fbReady?Promise.resolve():new Promise(r=>_fbWait.push(r));}
 // ── Firebase shuru ──
 let fbInit=false,_netWait=[],_retry=0;
-function lis(p){db.ref(p).on('value',s=>{mark(p);setIn(R,p.split('/'),s.val());if(p==='work/ops/config'){CFGOK=true;if(isAdm()&&!getIn(s.val()||{},['pay','attStart']))db.ref('work/ops/config/pay/attStart').set(TODAY);}if(p==='tiktok')ttLoaded=true;ping(p);cacheSave();draw();if(!ME)drawWho();},e=>{console.warn(p,e&&e.code);if(p==='work/ops/vids/open'){VIDERR=true;draw();}});}
+function lis(p){db.ref(p).on('value',s=>{mark(p);setIn(R,p.split('/'),s.val());if(p==='work/ops/config'){CFGOK=true;if(isAdm()&&!getIn(s.val()||{},['pay','attStart']))db.ref('work/ops/config/pay/attStart').set(TODAY);}if(p==='tiktok')ttLoaded=true;cacheSave();draw();if(!ME)drawWho();},e=>{console.warn(p,e&&e.code);if(p==='work/ops/vids/open'){VIDERR=true;draw();}});}
 const addJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('load'));};document.head.appendChild(s);});
 async function loadFb(){for(const n of ['app','auth','database']){if(n==='app'?window.firebase:window.firebase&&firebase[n])continue;await addJs('https://www.gstatic.com/firebasejs/10.13.0/firebase-'+n+'-compat.js');}}
 async function startFb(){
@@ -919,11 +920,6 @@ function navSync(){clearTimeout(_nv);_nv=setTimeout(()=>{if(!ME||!/^http/.test(l
 window.addEventListener('popstate',e=>{HD=+(e.state&&e.state.g)||0;if(!ME)return;let n=0;while(navDepth()>HD&&n++<6){
   if(!$('#sheet').hidden){$('#sheet').hidden=true;closeSheet();}else navBack();}
   if(n)render();});
-// Kaam ki nayi khabar foran (app khuli ho): creator ko "pehle ye", uploader ko "nayi video"
-const PNG={};
-function ping(p){const k=p==='work/ops/campaigns'?'c':p==='work/ops/vids/open'?'v':'';if(!k||!ME||isAdm()||!accounts().length)return;
-  const l=k==='c'?campaigns().filter(c=>campAct(c)&&campMk(c)===ME.id&&c.by!==ME.id&&isHot(c)&&campLeft(c)>0):upVids(ME.id).filter(v=>v.maker!==ME.id),K=ME.id+k,old=PNG[K];PNG[K]=new Set(l.map(x=>x.id));if(!old)return;
-  const nw=l.filter(x=>!old.has(x.id));if(!nw.length)return;toast(k==='c'?'🔥 Pehle ye banao: '+nw[0].name:'📤 '+nw.length+' nayi video upload ke liye aayi');try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
 // App install
 let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;draw();});window.addEventListener('appinstalled',()=>{INST=null;draw();});
 const isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
@@ -959,7 +955,7 @@ function render(soft){
   if(nh!==H_N){H_N=nh;$('#nav').innerHTML=nh.slice(0,nh.lastIndexOf('|'));$('#me').innerHTML=isAdm()?`<div class="av">${I('crown','#fbbf24')}</div>`:avOf(member(ME.id)||{});$('#me').title=mName(ME.id);}
   headUI();
   const lv=ME.id+VIEW+(OPEN[VIEW]||'')+(PAYOPEN||'');if(lv!==L_V){L_V=lv;const M=$('#main');M.classList.remove('vin');void M.offsetWidth;M.classList.add('vin');}
-  paint((VIDERR?'<div class="alert r" style="margin-bottom:12px"><b>🔒</b><div class="tx">Video system ka data server se nahi khula<small>Firebase ke Rules mein "work/ops/vids" ki ijazat chahiye. Admin ko batao.</small></div></div>':'')+viewHtml(),soft===true);cheer();gate();if(CALM)calSheet();if(MEMS&&SH&&SH.mem)memSheet();if(CAMPS&&SH&&SH.camp)campSheet();if(BOXS&&SH&&SH.box)boxSheet();
+  paint((VIDERR?'<div class="alert r" style="margin-bottom:12px"><b>🔒</b><div class="tx">Video system ka data server se nahi khula<small>Firebase ke Rules mein "work/ops/vids" ki ijazat chahiye. Admin ko batao.</small></div></div>':'')+viewHtml(),soft===true);cheer();seenMark();if(CALM)calSheet();if(MEMS&&SH&&SH.mem)memSheet();if(CAMPS&&SH&&SH.camp)campSheet();if(BOXS&&SH&&SH.box)boxSheet();
 }
 
 // ═════════ VIEWS ═════════
@@ -1044,37 +1040,23 @@ function dutyHtml(){const W=dayWorkL(),X=extraT(),al=W.length+X.length;if(!al)re
   const L=W.filter(w=>w.n<w.t),op=X.filter(t=>!tDoneBy(t,ME.id)),dn=al-L.length-op.length;
   if(dn>=al)return `<div class="card at ok" data-a="go" data-v="tasks" style="margin-bottom:12px"><span class="ti">✓</span><div><b>🎉 Aaj ka sara kaam poora</b><div class="sub">${dn}/${al} kaam</div></div><span class="chv">›</span></div>`;
   const hot=nowMin()>=17*60;
-  return `<div class="duty ${hot?'hot':''}"><div class="between" style="gap:12px"><div style="min-width:0"><h3>📌 Ye tumhara kaam hai</h3><div class="sub">${hot?'Din khatam ho raha hai, abhi poora karo':'Isko aaj poora karo'}</div></div>${ring(pct(dn,al),'#fbbf24',54,`<b class="num" style="font-size:14px">${dn}/${al}</b>`,5)}</div>
+  return `<div class="duty ${hot?'hot':''}"><div class="between" style="gap:12px"><div style="min-width:0"><h3>📌 Ye tumhara kaam hai</h3><div class="sub">${hot?'Din khatam ho raha hai, abhi poora karo':'Isko aaj poora karo'}</div>${(g=>g?`<div class="sub" style="color:#fbbf24;margin-top:3px">🔔 Admin ne yaad dilaya · ${t12(hhmm(g))}</div>`:'')(+mdOf(YM,ME.id,+TODAY.slice(8)).ng||0)}</div>${ring(pct(dn,al),'#fbbf24',54,`<b class="num" style="font-size:14px">${dn}/${al}</b>`,5)}</div>
    ${L.map((w,n)=>`<div class="dw" style="--dc:${w.c}" ${dutyAct(w)}><span class="di">${w.ic}</span><div class="dx"><div class="between"><b>${w.b}</b><span class="num">${w.n}/${w.t}</span></div><div class="bar"><i style="width:${pct(w.n,w.t)}%;background:${w.c}"></i></div></div><span class="btn sm ${n?'':'pri'}">${n?'Karo':'Abhi karo'}</span>${w.v==='comp'?`<div class="dc7">${compSt(ME.id).left.slice(0,8).map(x=>`<button data-a="compGo" data-k="${x.key}">${esc(accTitle(x))} <b class="num">${compT(x)}/${compNeed()}</b></button>`).join('')}</div>`:w.s?`<div class="ds">${w.s}</div>`:''}</div>`).join('')}
    ${op.length?`<div class="dutl">Admin ke ${op.length} task baqi</div>${taskList(op,false)}`:''}</div>`;}
-const LS_GT='j2aops_gate_v1',mdMine=()=>MON_ON['work/ops/md/'+YM]===2||MON_ON[`work/ops/md/${YM}/${ME.id}`]===2;
-let GATEW=[];
-function gate(){if(!ME||isAdm()||!NET||SH||PK_BUSY||$('#app').hidden||!mdMine()||ymd()!==TODAY||!['tiktok','work/ops/config','work/ops/members','work/ops/tasks','work/ops/vids/open'].every(k=>PERF.t[k]))return;
-  const a=document.activeElement;if(!document.hidden&&a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
-  const m=member(ME.id);if(!m)return;const i=dayInfo(m,YM,+TODAY.slice(8));if(isOffT(i)||i.ao)return;
-  let g={};try{g=JSON.parse(localStorage.getItem(LS_GT)||'{}')||{};}catch(e){}if(g.k!==ME.id+TODAY)g={k:ME.id+TODAY,t:0,ng:0,h:0};
-  const keep=()=>{try{localStorage.setItem(LS_GT,JSON.stringify(g));}catch(e){}},ng=+i.rec.ng||0,nud=ng>g.ng;if(!nud&&nowMs()-g.t<36e5)return;
-  const L=dayWorkL().filter(w=>w.n<w.t),op=extraT().filter(t=>!tDoneBy(t,ME.id)),n=L.length+op.length;if(!n)return;
-  if(document.hidden){if(nowMs()-g.h>36e5||(nud&&g.hn!==ng)){g.h=nowMs();g.hn=ng;keep();say(nud?'🔔 Admin ne yaad dilaya':'📌 Tumhara kaam baqi hai',[...L.map(w=>w.b+' '+w.n+'/'+w.t),op.length?op.length+' task':''].filter(Boolean).join(' · '));}return;}
-  g.t=g.h=nowMs();g.ng=ng;keep();GATEW=L;const rm=i.rec.rm||{};
-  pickSheet(nud?'🔔 Admin ne yaad dilaya':'📌 Pehle ye kaam',`${esc(m.name)}, aaj ye ${n} kaam baqi ${n>1?'hain':'hai'}`,L.map((w,x)=>`<button class="pick" data-a="gateGo" data-v="${x}"><span class="sic">${w.ic}</span><div style="flex:1;text-align:left"><b>${w.b}</b><div class="bar" style="margin-top:8px"><i style="width:${pct(w.n,w.t)}%;background:${w.c}"></i></div></div><b class="num">${w.n}/${w.t}</b></button>`).join('')
-    +(op.length?`<button class="pick" data-a="gateGo" data-v="t"><span class="sic">📌</span><div style="flex:1;text-align:left"><b>Admin ke ${op.length} task</b><div class="sub">${op.slice(0,2).map(t=>esc(t.text)).join(' · ')}</div></div><span class="chv">›</span></button>`:'')
-    +`<button class="btn pri" style="width:100%;height:50px;font-size:15px" data-a="gateGo" data-v="${L.length?0:'t'}">▶ Abhi shuru karo</button><button class="btn ghost" style="width:100%" data-a="closeSheet">Baad mein (1 ghante baad phir)</button>${window.Notification&&Notification.permission==='default'?'<button class="btn sm ghost" style="width:100%" data-a="gateBell">🔔 App peeche ho to bhi yaad dilao</button>':''}`);
-  SH.gate=1;navSync();upd(mdP(TODAY,ME.id)+'/rm',{s:(+rm.s||0)+1,at:nowMs()});if(nud)ding();}
-function gateLater(){if(!ME||isAdm()||!member(ME.id))return;const r=mdOf(YM,ME.id,+TODAY.slice(8)).rm||{};put(mdP(TODAY,ME.id)+'/rm/l',(+r.l||0)+1);}
-function say(t,b){try{if(!window.Notification||Notification.permission!=='granted')return;const o={body:b,tag:'j2a-kaam',icon:'icon-192.png',renotify:true};try{const n=new Notification(t,o);n.onclick=()=>{window.focus();n.close();};}catch(e){navigator.serviceWorker&&navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});}}catch(e){}}
-function ding(){try{navigator.vibrate&&navigator.vibrate([80,60,80]);}catch(e){}try{const c=new (window.AudioContext||window.webkitAudioContext)(),g=c.createGain();g.connect(c.destination);g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.7);[880,1175].forEach((f,i)=>{const o=c.createOscillator();o.frequency.value=f;o.connect(g);o.start(c.currentTime+i*.16);o.stop(c.currentTime+.7);});setTimeout(()=>c.close(),1200);}catch(e){}}
-setInterval(gate,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(gate,1500);});
+try{localStorage.removeItem('j2aops_gate_v1');}catch(e){}
+// Khud se khulne wali khirki, awaz aur browser notification user ne hatwa di (2026-12-26). Dobara na banana.
+// Member apna Home dekhe to chup chaap waqt likha jata hai, admin ko "itne baje dekha" is se dikhta hai
+const mdMine=()=>MON_ON['work/ops/md/'+YM]===2||MON_ON[`work/ops/md/${YM}/${ME.id}`]===2;
+function seenMark(){if(!ME||isAdm()||VIEW!=='home'||document.hidden||!NET||$('#app').hidden||ymd()!==TODAY||!mdMine()||!member(ME.id)||!document.querySelector('#main .duty'))return;
+  const r=mdOf(YM,ME.id,+TODAY.slice(8)),at=+((r.rm||{}).at)||0,g=nowMs()-at;if(g<3e4||g<36e5&&(+r.ng||0)<=at)return;put(mdP(TODAY,ME.id)+'/rm/at',nowMs());}
 A_LATER.push(()=>{
-  A.gateGo=d=>{const w=GATEW[+d.v];if(SH)SH.gate=0;closeSheet();if(d.v==='t'||!w){A.go({v:'tasks'});return;}if(w.a)A[w.a]({});else A.go({v:w.v,k:w.k});};
-  A.gateBell=()=>{Notification.requestPermission().then(p=>{toast(p==='granted'?'✓ Yaad dihani on':'Browser ne ijazat nahi di',p!=='granted');const b=document.querySelector('[data-a=gateBell]');if(b)b.remove();});};
   A.compGo=d=>{const x=accByKey(d.k);if(x&&canComp(x))compForm(x,null,1);};
-  A.nudge=d=>{const m=member(d.m);if(!m||!canAtt(m.id)||m.id===ME.id)return;put(mdP(TODAY,m.id)+'/ng',nowMs());toast('🔔 '+m.name+(isOnline(m.id)?' ki screen par bhej diya':' app kholte hi dekhega'));};});
+  A.nudge=d=>{const m=member(d.m);if(!m||!canAtt(m.id)||m.id===ME.id)return;put(mdP(TODAY,m.id)+'/ng',nowMs());toast('🔔 '+m.name+' ke Home par likha aa gaya');};});
 // Kisi din uploader ne kitne competitors daale (aaj ke accounts ke hisaab se)
 const compOn=(id,ds)=>{const need=compNeed(),l=accounts().filter(x=>liveAcc(x)&&upOf(x)===id);return {t:l.length*need,n:l.reduce((s,x)=>s+Math.min(need,ents(x.o.comp).filter(([,c])=>!c.removed&&compDay(c)===ds).length),0)};};
 const compMiss=m=>{if(!compNeed()||!isUpM(m)||!getIn(OPS(),['md',YDAY0.slice(0,7)]))return null;const i=dayInfo(m,YDAY0.slice(0,7),+YDAY0.slice(8));if(isOffT(i))return null;const c=compOn(m.id,YDAY0);return c.t&&c.n<c.t?c:null;};
 // Admin / manager ke liye: is ne kaam dekha? kitni dafa taala?
-const seenTx=i=>{const r=i.rec.rm;return r&&r.at?`👁 ${t12(hhmm(r.at))} par dekha${+r.l?` · <span style="color:#f87171">${+r.l} dafa "Baad mein"</span>`:''}`:'👁 Aaj ka kaam abhi dekha nahi';};
+const seenTx=i=>{const r=i.rec.rm;return r&&r.at?`👁 ${t12(hhmm(r.at))} par dekha`:'👁 Aaj ka kaam abhi dekha nahi';};
 
 
 // adm=true → admin/manager view (sab ka haal) · adm=false → member apne tasks tick karta hai
@@ -2268,7 +2250,7 @@ function form(o){
 // "Baad mein" waghera chuna ho tabhi us ka khana dikhe
 function segIf(){const f=$('#shf');if(f)f.querySelectorAll('[data-if]').forEach(e=>{const [k,v]=e.dataset.if.split('='),r=f.elements[k];e.hidden=!r||r.value!==v;});}
 document.addEventListener('change',segIf);
-function closeSheet(){const g=SH&&SH.gate;$('#sheet').hidden=true;SH=null;CALM=null;MEMS=null;CAMPS=null;BOXS=null;if(g)gateLater();navSync();}
+function closeSheet(){$('#sheet').hidden=true;SH=null;CALM=null;MEMS=null;CAMPS=null;BOXS=null;navSync();}
 function formVals(){const o={};const flat=a=>a.flatMap(f=>f.t==='row'||f.t==='more'?flat(f.f):[f]);flat(SH.f).forEach(f=>{const el=$('#shf').elements[f.k];if(!el)return;
   o[f.k]=f.t==='check'?el.checked:f.t==='num'?(parseInt(String(el.value).replace(/[^\d]/g,''))||0):String(el.value).trim();});return o;}
 document.addEventListener('submit',async e=>{if(e.target.id!=='shf')return;e.preventDefault();const S=SH;if(!S||S.bz)return;S.bz=1;   // do dafa dabane par bhi ek hi save
