@@ -635,7 +635,7 @@ const LS_L='j2aops_login_v1';
 (function seedLogin(){try{const L0=JSON.parse(localStorage.getItem(LS_L)||'null');if(!L0)return;
   if(!getIn(R,['work','ops','members'])&&L0.m)setIn(R,['work','ops','members'],L0.m);
   if(!getIn(R,['work','ops','config','adminHash'])&&L0.ah)setIn(R,['work','ops','config','adminHash'],L0.ah);}catch(e){}})();
-function saveLogin(){try{const ms=getIn(R,['work','ops','members'])||{},m={};ents(ms).forEach(([id,x])=>{m[id]={name:x.name,pinHash:x.pinHash,removed:x.removed||null,created:x.created||0,head:x.head||null,depts:x.depts||{},edId:x.edId||null,ai:x.ai||null,role:x.role||null};});
+function saveLogin(){try{const ms=getIn(R,['work','ops','members'])||{},m={};ents(ms).forEach(([id,x])=>{m[id]={name:x.name,pinHash:x.pinHash,removed:x.removed||null,created:x.created||0,head:x.head||null,depts:x.depts||{},edId:x.edId||null,ai:x.ai||null,prog:x.prog||null,nopin:x.nopin||null,role:x.role||null};});
   // Server se jawab aane se pehle khali cheez kabhi purani login cache ke upar na likho
   let o={};try{o=JSON.parse(localStorage.getItem(LS_L)||'{}')||{};}catch(e){}
   localStorage.setItem(LS_L,JSON.stringify({m:Object.keys(m).length?m:(o.m||{}),ah:getIn(R,['work','ops','config','adminHash'])||o.ah||null}));}catch(e){}}
@@ -719,6 +719,8 @@ const isAdm=()=>ME&&ME.role==='admin';
 // 🤖 AI member (Muse): apni ID se kaam dekhta aur submit karta hai — salary, haazri, chhutti, score, delete, admin kuch nahi
 const isAiM=m=>!!(m&&m.ai);
 const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
+// 🔓 PIN-less login sirf AI member ke liye (user faisla 2026-12-30): admin tick kare to naam dabate hi andar. Insaan par ye flag data mein ho bhi to kabhi nahi chalega
+const noPinM=m=>!!(m&&m.ai&&m.nopin);
 // 🌐 Ecosystem: AI program manager — ai:1 + prog. Manager sirf apna program dekhta hai; ops = saare TikTok programs ka handler (salary/payments/delete phir bhi nahi)
 const PROGS={crp:{n:'Creator Rewards',ic:'💰',c:'#f59e0b',cats:['mon','grow']},go:{n:'TikTok GO',ic:'📍',c:'#2dd4bf',cats:['tgo']},gaming:{n:'Gaming',ic:'🎮',c:'#a78bfa',cats:['gaming']},ops:{n:'J2A Ops Agent',ic:'🧭',c:'#38bdf8',cats:['mon','grow','tgo','gaming']}};
 const progOfM=m=>(m&&m.ai&&PROGS[m.prog])?m.prog:'';
@@ -2309,7 +2311,7 @@ function form(o){
   const first=$('#shf input:not([type=checkbox]):not([type=radio]),#shf textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
 }
 // "Baad mein" waghera chuna ho tabhi us ka khana dikhe
-function segIf(){const f=$('#shf');if(f)f.querySelectorAll('[data-if]').forEach(e=>{const [k,v]=e.dataset.if.split('='),r=f.elements[k];e.hidden=!r||r.value!==v;});}
+function segIf(){const f=$('#shf');if(f)f.querySelectorAll('[data-if]').forEach(e=>{const [k,v]=e.dataset.if.split('='),r=f.elements[k];e.hidden=!r||(r.type==='checkbox'?String(r.checked)!==v:r.value!==v);});}
 document.addEventListener('change',segIf);
 function closeSheet(){$('#sheet').hidden=true;SH=null;CALM=null;MEMS=null;CAMPS=null;BOXS=null;navSync();}
 function formVals(){const o={};const flat=a=>a.flatMap(f=>f.t==='row'||f.t==='more'?flat(f.f):[f]);flat(SH.f).forEach(f=>{const el=$('#shf').elements[f.k];if(!el)return;
@@ -2847,8 +2849,8 @@ A.vidUrl=d=>{const v=DVID(d.v).find(q=>q.id===d.id);if(!v)return;form({title:'�
 let NEWPIN={};
 A.memWork=d=>{const m=member(d.m);if(!m||!isAdm())return;closeSheet();const r=roleKey(m);if(r==='up')A.upLink(d);else A.linkEdit(d);};
 A.memSetup=d=>{const m=member(d.m);if(!m||!isAdm())return;closeSheet();const r=roleKey(m),n=setupNeed(m),k=r!=='other',w=k&&!n,up=r==='up',st=(no,ok,a,t,s,dis)=>`<button class="pick" ${dis?'disabled style="opacity:.5"':`data-a="${a}" data-m="${m.id}" data-id="${m.id}"`}><span class="sno ${ok?'ok':''}">${ok?'✓':no}</span><div style="flex:1;text-align:left"><b>${t}</b><div class="sub">${s}</div></div><span class="chv">›</span></button>`;
-  pickSheet(esc(m.name)+' ko tayyar karo','Teen qadam, phir kaam us ki screen par khud aata rahega',`<div class="stepl">${st(1,k,'memEdit','Kya kaam karega?',k?ROLE[r]:'Creator (video banata hai) ya Uploader (post karta hai)')}${st(2,w,'memWork',up?'Kis ki videos upload karega?':'Kaun se accounts?',w?(up?'Chun liya':accounts().filter(x=>liveAcc(x)&&x.o.owner===m.id).length+' accounts diye'):up?'Creator chuno':'Accounts par tick karo',!k)}${st(3,false,'memShare','Login bhejo',m.ai?'🤖 PIN admin khud rakhe, chat mein mat bhejo':NEWPIN.id===m.id?'Link aur PIN WhatsApp par bhejo':'App ka link WhatsApp par bhejo')}</div>`);};
-A.memShare=async d=>{const m=member(d.m);if(!m||!isAdm())return;if(m.ai){toast('🤖 AI ka PIN chat/WhatsApp par mat bhejo — admin khud rakhe');return;}const p=NEWPIN.id===m.id?NEWPIN.p:'',t=`J2A Ops\n${location.origin+location.pathname}\n\nNaam: ${m.name}\n${p?'PIN: '+p:'PIN: admin se poochho'}\n\nLink kholo, apna naam chuno aur PIN daalo.`;
+  pickSheet(esc(m.name)+' ko tayyar karo','Teen qadam, phir kaam us ki screen par khud aata rahega',`<div class="stepl">${st(1,k,'memEdit','Kya kaam karega?',k?ROLE[r]:'Creator (video banata hai) ya Uploader (post karta hai)')}${st(2,w,'memWork',up?'Kis ki videos upload karega?':'Kaun se accounts?',w?(up?'Chun liya':accounts().filter(x=>liveAcc(x)&&x.o.owner===m.id).length+' accounts diye'):up?'Creator chuno':'Accounts par tick karo',!k)}${st(3,false,'memShare','Login bhejo',m.ai?(noPinM(m)?'🔓 PIN nahi — naam dabate hi khul jayega':'🤖 PIN admin khud rakhe, chat mein mat bhejo'):NEWPIN.id===m.id?'Link aur PIN WhatsApp par bhejo':'App ka link WhatsApp par bhejo')}</div>`);};
+A.memShare=async d=>{const m=member(d.m);if(!m||!isAdm())return;if(m.ai){toast(noPinM(m)?'🔓 Is AI ID ka PIN nahi hai — naam dabate hi khul jayegi':'🤖 AI ka PIN chat/WhatsApp par mat bhejo — admin khud rakhe');return;}const p=NEWPIN.id===m.id?NEWPIN.p:'',t=`J2A Ops\n${location.origin+location.pathname}\n\nNaam: ${m.name}\n${p?'PIN: '+p:'PIN: admin se poochho'}\n\nLink kholo, apna naam chuno aur PIN daalo.`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return;}catch(e){if(e&&e.name==='AbortError')return;}}copyTxt(t,'Copy ho gaya, ab '+m.name+' ko WhatsApp par paste karo');};
 A.upLink=d=>{const m=member(d.m);if(!m||!isAdm())return;const L=members().filter(q=>q.id!==m.id&&['mk','both'].includes(roleKey(q)));if(!L.length){toast('Pehle koi Creator add karo',1);return;}
   form({title:'Kis ki videos upload karega?',sub:esc(m.name)+' in ki videos TikTok par post karega',f:L.map(q=>({k:'c_'+q.id,l:esc(q.name)+(q.up&&q.up!==m.id&&member(q.up)?' · abhi '+esc(mName(q.up))+' ke paas':''),t:'check',v:q.up===m.id})),
@@ -2871,17 +2873,17 @@ function memForm(m){if(!isAdm())return;const isNew=!m;m=m||{salary:DEF_SALARY};c
   form({title:isNew?'＋ Naya member':'✏️ '+esc(m.name),
     f:[{k:'name',l:'Naam',v:m.name},{k:'role',l:'Kya kaam karega?',t:'seg',o:[['mk','Creator'],['up','Uploader'],['both','Dono'],['other','Koi aur']],v:r0},{t:'row',f:[{k:'salary',l:'Salary (mahina)',t:'num',v:m.salary},{k:'pin',l:isNew?'4 number ka PIN':'Naya PIN (khali = wahi)',t:'pin'}]},
       {k:'up',if:['role','mk'],l:'Is ki videos kaun upload karega?',t:'select',o:[['','Khud'],...humans().filter(q=>q.id!==m.id).map(q=>[q.id,q.name])],v:m.up||''},
-      {t:'more',f:[{t:'row',f:[{k:'off',l:'Hafte ki chhutti',t:'select',o:[...WD.map((w,i)=>[i,w]),[-1,'Koi nahi']],v:m.off==null?0:m.off},{k:'joinDate',l:'Join date',t:'date',v:m.joinDate||(m.created?ymd(pkD(m.created)):TODAY)}]},{k:'wfh',l:'🏠 Ghar se kaam karta hai (haazri nahi)',t:'check',v:!!m.wfh},{k:'ai',l:'🤖 AI member hai (Muse) — salary, haazri, chhutti, score nahi',t:'check',v:!!m.ai},{k:'prog',l:'🌐 AI program (sirf AI member ke liye)',t:'select',o:[['','Muse Creator (koi program nahi)'],['crp','💰 Creator Rewards Manager'],['go','📍 TikTok GO Manager'],['gaming','🎮 Gaming Manager'],['ops','🧭 J2A Ops Agent (sab programs)']],v:m.prog||''},
+      {t:'more',f:[{t:'row',f:[{k:'off',l:'Hafte ki chhutti',t:'select',o:[...WD.map((w,i)=>[i,w]),[-1,'Koi nahi']],v:m.off==null?0:m.off},{k:'joinDate',l:'Join date',t:'date',v:m.joinDate||(m.created?ymd(pkD(m.created)):TODAY)}]},{k:'wfh',l:'🏠 Ghar se kaam karta hai (haazri nahi)',t:'check',v:!!m.wfh},{k:'ai',l:'🤖 AI member hai (Muse) — salary, haazri, chhutti, score nahi',t:'check',v:!!m.ai},{k:'nopin',l:'🔓 PIN ke baghair login (sirf AI member)',t:'check',v:!!m.ai&&!!m.nopin,if:['ai','true']},{k:'prog',l:'🌐 AI program (sirf AI member ke liye)',t:'select',o:[['','Muse Creator (koi program nahi)'],['crp','💰 Creator Rewards Manager'],['go','📍 TikTok GO Manager'],['gaming','🎮 Gaming Manager'],['ops','🧭 J2A Ops Agent (sab programs)']],v:m.prog||''},
         {k:'head',l:'⭐ Kis department ka Manager',t:'select',o:[['','Nahi'],...Object.keys(DEPTS).filter(k=>deptOn(k)||k===m.head).map(k=>[k,DEPTS[k].n])],v:m.head||''},
         {t:'row',f:Object.keys(DEPTS).filter(deptOn).map(k=>({k:'d_'+k,l:DEPTS[k].ic+' '+DEPTS[k].n+' %',t:'num',v:d[k]||0}))},
         {t:'row',f:[{k:'tgt',l:'Roz ki posts (account na ho to)',t:'num',v:m.tgt||0},{k:'edId',l:'Purani Editor ID',v:m.edId||''}]}]}],
     x:isNew?[]:[{l:'Hatao',c:'bad',go:()=>{if(confirm(m.name+' ko team se hatana hai? (data rahega)')){put('work/ops/members/'+m.id+'/removed',true);closeSheet();}}}],save:isNew?'Add karo':'Save',
-    go:async v=>{if(!v.name){toast('Naam daalo',1);return false;}if((isNew||v.pin)&&!/^\d{4}$/.test(v.pin)){toast('PIN 4 number ka ho',1);return false;}
+    go:async v=>{if(!v.name){toast('Naam daalo',1);return false;}if((isNew||v.pin)&&!(v.ai&&v.nopin&&!v.pin)&&!/^\d{4}$/.test(v.pin)){toast('PIN 4 number ka ho',1);return false;}
       const id=m.id||uid('m'),depts={};Object.keys(d).forEach(k=>{if(!deptOn(k))depts[k]=d[k];});Object.keys(v).filter(k=>k.startsWith('d_')).forEach(k=>{if(v[k]>0)depts[k.slice(2)]=Math.min(100,v[k]);});
       if(isNew||v.role!==r0){if(v.role==='up'||v.role==='both')depts.up=depts.up||100;else delete depts.up;if((v.role==='mk'||v.role==='both')&&!['grow','crp','gaming','tgo'].some(k=>depts[k]))depts.grow=100;}
       const ed=String(v.edId||'').trim().toUpperCase().replace(/[.#$\/\[\]]/g,'');
       if(ed&&members().some(x=>x.id!==id&&x.edId===ed)){toast(ed+' kisi aur member ko diya hua hai',1);return false;}
-      const o={name:v.name,role:v.ai?'mk':v.role,salary:v.ai?0:v.salary,depts,up:v.ai?null:v.up||null,head:v.ai?null:v.head||null,edId:ed||null,off:v.ai?-1:+v.off,wfh:v.ai?1:v.wfh||null,tgt:v.ai?0:v.tgt||0,joinDate:v.joinDate||null,ai:v.ai?1:null,prog:v.ai&&PROGS[v.prog]?v.prog:null};if(v.ai){delete depts.up;const pd={crp:'crp',go:'tgo',gaming:'gaming'}[o.prog];if(pd)depts[pd]=100;else if(o.prog==='ops'){depts.crp=100;depts.tgo=100;depts.gaming=100;}else if(!['grow','crp','gaming','tgo'].some(k=>depts[k]))depts.grow=100;}if(isNew)o.created=nowMs();if(v.pin)o.pinHash=await H(id+':'+v.pin);
+      const o={name:v.name,role:v.ai?'mk':v.role,salary:v.ai?0:v.salary,depts,up:v.ai?null:v.up||null,head:v.ai?null:v.head||null,edId:ed||null,off:v.ai?-1:+v.off,wfh:v.ai?1:v.wfh||null,tgt:v.ai?0:v.tgt||0,joinDate:v.joinDate||null,ai:v.ai?1:null,nopin:v.ai&&v.nopin?1:null,prog:v.ai&&PROGS[v.prog]?v.prog:null};if(v.ai){delete depts.up;const pd={crp:'crp',go:'tgo',gaming:'gaming'}[o.prog];if(pd)depts[pd]=100;else if(o.prog==='ops'){depts.crp=100;depts.tgo=100;depts.gaming=100;}else if(!['grow','crp','gaming','tgo'].some(k=>depts[k]))depts.grow=100;}if(isNew)o.created=nowMs();if(v.pin)o.pinHash=await H(id+':'+v.pin);
       upd('work/ops/members/'+id,o);const u=v.up&&member(v.up);if(u&&!(+((u.depts||{}).up)>0))put('work/ops/members/'+u.id+'/depts/up',100);
       if(isNew||v.pin&&setupNeed({...m,...o,id}))NEWPIN={id,p:v.pin};toast(isNew?'✓ '+v.name+' add ho gaya':'✓ Save');if(isNew||setupNeed(member(id)||{id}))setTimeout(()=>{if(!SH)A.memSetup({m:id});},60);}});}
 A.memAdd=()=>memForm(null); A.memEdit=d=>memForm(member(d.id));
@@ -2917,7 +2919,7 @@ function drawWho(){
 function drawDots(err){const d=$('#lg-dots');d.innerHTML=[0,1,2,3].map(i=>`<i class="${i<L.pin.length?'f':''}"></i>`).join('');if(err){d.classList.remove('err');void d.offsetWidth;d.classList.add('err');}}
 $('#lg-pad').innerHTML=[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-a="lgKey" data-v="${k}">${k}</button>`).join('');
 A.lgRole=d=>{L.role=d.v;L.pin='';$('#lg-msg').textContent='';drawWho();drawDots();};
-A.lgWho=d=>{L.mid=d.v;L.pin='';drawWho();drawDots();};
+A.lgWho=d=>{L.mid=d.v;L.pin='';const m=member(d.v);if(L.role==='team'&&noPinM(m))return enter({role:'member',id:d.v});drawWho();drawDots();};
 A.lgKey=d=>lgKey(d.v);
 function lgKey(k){if(k==='⌫'){L.pin=L.pin.slice(0,-1);drawDots();return;}if(L.pin.length>=4)return;L.pin+=k;drawDots();if(L.pin.length===4)setTimeout(tryLogin,60);}
 document.addEventListener('input',e=>{if(e.target.id==='lgq'){L.q=e.target.value;const p=e.target.selectionStart;drawWho();const n=$('#lgq');if(n){n.focus();n.setSelectionRange(p,p);}}});
@@ -2938,7 +2940,7 @@ async function tryLogin(){
       return (await H('admin:'+pin))===h?enter({role:'admin',id:'admin'}):bad();
     }
     if(!L.mid)return bad('Pehle apna naam chuno');
-    const m=member(L.mid);if(!m||!m.pinHash)return bad('Member nahi mila');
+    const m=member(L.mid);if(!m)return bad('Member nahi mila');if(L.role==='team'&&noPinM(m))return enter({role:'member',id:L.mid});if(!m.pinHash)return bad('Member nahi mila');
     if(L.role==='att'){if(!await pinOk(m,pin))return bad();msg.textContent='⏳';const r=await markAtt(m.id);L.pin='';L.mid=null;drawWho();drawDots();msg.textContent=r==='in'||r==='out'?m.name+': '+attSay(m,r):r;setTimeout(()=>{if(!ME)msg.textContent='';},6000);return;}
     return (await H(L.mid+':'+pin))===m.pinHash?enter({role:'member',id:L.mid}):bad();
   }catch(e){console.error(e);bad('⚠️ '+(e.code||'Internet check karo'));}
