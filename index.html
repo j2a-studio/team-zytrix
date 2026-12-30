@@ -1895,13 +1895,25 @@ function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),ow
    ${v.editAt&&v.editAt-(+v.created||0)>1000?'<div style="margin-top:8px"><span class="pp a" style="font-size:11px">✏️ Creator ne badli hai, nayi wali lo</span></div>':''}
 
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(x&&upOf(x)?mName(upOf(x)):'uploader set nahi')}</div>`:''}
-   ${vCamp(v)}<div class="vbd">${vThumb(v)}<div style="flex:1;min-width:0">${v.title?`<div style="margin-top:10px;font-weight:700">${esc(v.title)}</div>`:''}<div class="vcap">${esc(v.cap)}</div></div></div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}
+   ${vCamp(v)}<div class="vbd">${vThumb(v)}<div style="flex:1;min-width:0">${v.title?`<div style="margin-top:10px;font-weight:700">${esc(v.title)}</div>`:''}<div class="vcap">${esc(v.cap)}</div></div></div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}${scrHtml(v)}
    ${needSnd(v)&&!v.snd&&!v.nos?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">🎵 Sound ka link nahi aaya, creator se maango</span></div>':''}
    ${v.ln?`<div class="vloc"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(v.ln)}</b><div class="sub">${v.la?esc(v.la)+' · ':''}<span style="color:#4ade80">GREEN tag</span></div></div><button class="btn sm" data-a="locCopy" data-id="${K}">Copy</button></div>`:goV(v)?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">📍 Location nahi aayi, creator se maango</span></div>':''}
    ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${sg?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(sg)}" target="_blank" rel="noopener noreferrer">🎵 Competitor video</a>`:''}${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:'<span class="pp r">Link kharab</span>'}<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`:`
    <div class="vst two">${sg?`<a class="btn snd ${nw===1?'now':st.s?'dn':''}" data-st="s" data-id="${K}" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>${no(st.s,1)}🎵 Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:''}${u?`<a class="btn ${nw===2?'now':st.d?'dn':''}" data-st="d" data-id="${K}" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">${no(st.d,s+1)}⬇️ Video + caption</a>${IOS&&st.d?'<div class="sub" style="text-align:center">iPhone: Files kholo → video → Share → <b>Save Video</b>, phir TikTok mein aa jayegi</div>':''}`:'<span class="btn bad">Link kharab</span>'}
     <button class="btn ${nw===3?'pri now':''}" data-a="vidPost" data-id="${K}">${s+2} · ✓ Post ho gayi</button></div>
-   <div class="between" style="margin-top:8px"><div class="row"><button class="btn sm ghost" style="padding:0 8px" data-a="vidCopy" data-id="${K}">📋 Caption</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div><div class="row">${isAdm()?`<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button>`:''}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai</button></div></div></div>`}`;}
+   <div class="between" style="margin-top:8px"><div class="row"><button class="btn sm ghost" style="padding:0 8px" data-a="vidCopy" data-id="${K}">📋 Caption</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div><div class="row">${isAdm()?`<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button>`:''}${verdictBtn(v)}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai</button></div></div></div>`}`;}
+
+// ── Scripting workflow (2026-12-30): script + voice + competitor evidence, manager verdict ──
+// Optional flat fields on the video: scr, voice, comp, vst, vscore, vbasis, vby, vat.
+// Old videos have none of these; old code ignores them. Salary/PIN/login untouched.
+const canVerdict=v=>!!v&&(isAdm()||((isProgMgr()||isHeadOf('crp'))&&v.maker!==ME.id));
+const scrHtml=v=>{const sc=String(v.scr||'').trim(),vo=safeUrl(v.voice),cp=safeUrl(v.comp),vd=v.vst;
+  if(!sc&&!vo&&!cp&&!vd)return '';
+  const chip=(u,l)=>u?`<a class="pp" style="font-size:11.5px;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l} ↗</a>`:'';
+  const scChip=sc?(safeUrl(sc)?chip(safeUrl(sc),'📝 Script'):`<span class="pp" style="font-size:11.5px">📝 Script: ${esc(sc.slice(0,80))}${sc.length>80?'…':''}</span>`):'';
+  const vdChip=vd?`<span class="pp ${vd==='pass'?'g':vd==='fix'?'a':'r'}" style="font-size:11.5px">${vd==='pass'?'✓ Pass':vd==='fix'?'✏️ Fix first':'✕ Reject'}${v.vscore!=null?' · '+esc(v.vscore)+'/10':''}</span>`:'';
+  return `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${scChip}${chip(vo,'🎙 Voice')}${chip(cp,'🏆 Competitor')}${vdChip}</div>${vd&&v.vbasis?`<div class="sub" style="margin-top:6px">⭐ Manager: ${esc(v.vbasis)}${v.vby?' <small>— '+esc(mName(v.vby))+'</small>':''}</div>`:''}`;};
+const verdictBtn=v=>canVerdict(v)&&vidOf(v.id)?`<button class="btn sm ghost" data-a="vidVerdict" data-id="${esc(v.id)}">⭐ Verdict</button>`:'';
 // Creator: bheji hui video ka haal
 function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=dueLbl(v);
   return `<div class="card vc ${bk?'hot':''}">${vHead(v,`<span class="pp ${bk?'r':c==='r'?'r':'a'}" style="font-size:11px">${bk?'↩ Wapas aayi':'📤 Upload hona baqi'}</span>`)}
@@ -1910,11 +1922,12 @@ function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=du
    ${locLine(v)||(goV(v)?'<div class="sub" style="color:#fbbf24">📍 Location baqi, Edit se chuno</div>':'')}
    <div class="sub" style="margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.cap)}</div>
    ${needSnd(v)?`<div style="margin-top:8px">${v.snd?`<a class="pp g" style="font-size:11.5px;text-decoration:none" href="${esc(safeUrl(v.snd))}" target="_blank" rel="noopener noreferrer">🎵 Competitor video ↗</a>`:v.nos?'<span class="pp" style="font-size:11.5px">🎙 Apni awaz</span>':'<span class="pp a" style="font-size:11.5px">🎵 Sound ka link baqi, Edit se daalo</span>'}</div>`:''}
-   <div class="row" style="margin-top:12px;flex-wrap:wrap">${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" style="padding:0 12px" data-a="vidDel" data-id="${K}" aria-label="Hatao">${I('trash','#f87171')}</button></div></div>`;}
+   ${scrHtml(v)}
+   <div class="row" style="margin-top:12px;flex-wrap:wrap">${verdictBtn(v)}${admOff(v.maker)?'':`<button class="btn pri" style="flex:1" data-a="vidEdit" data-id="${K}">${bk?'✏️ Theek karke bhejo':'✏️ Edit karo'}</button>`}${safeUrl(v.link)?`<a class="btn" style="color:var(--tx);text-decoration:none" href="${esc(safeUrl(v.link))}" target="_blank" rel="noopener noreferrer">📁 Dekho</a>`:''}<button class="btn ghost" style="padding:0 12px" data-a="vidDel" data-id="${K}" aria-label="Hatao">${I('trash','#f87171')}</button></div></div>`;}
 function doneCard(v){const u=safeUrl(v.url),mine=canPostV(v)||v.by===ME.id,own=isAdm()||isHeadOf('up');
   return `<div class="card vc">${vHead(v,`<span class="pp g">✓ ${v.postedAt?t12(hhmm(v.postedAt)):'Post'}</span>`)}
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(mName(v.by))}</div>`:''}${v.camp&&campOf(v.camp)?`<div class="sub" style="margin-top:4px">🎮 ${esc(campOf(v.camp).name)}</div>`:''}
-   ${locLine(v)}<div class="sub" style="margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.title||v.cap)}</div>
+   ${locLine(v)}<div class="sub" style="margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(v.title||v.cap)}</div>${scrHtml(v)}
    <div class="row" style="margin-top:8px;flex-wrap:wrap">${u?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ TikTok par dekho</a>`:''}${mine?`<button class="btn sm ghost" data-a="vidUrl" data-id="${esc(v.id)}" data-v="${v.dd}">🔗 ${u?'Link badlo':'TikTok link daalo'}</button>`:''}${mine&&v.dd===TODAY?`<button class="btn sm ghost" data-a="vidUndo" data-id="${esc(v.id)}">↩ Ghalti se dabaya</button>`:''}${isAdm()&&v.dd===TODAY?`<button class="btn sm ghost" data-a="vidDel" data-id="${esc(v.id)}">🗑 Hatao</button>`:''}</div></div>`;}
 // ── Hatayi hui videos: kis ne, kyun. Usi din wapas aa sakti hai (ginti bhi wapas), baad mein sirf record ──
 const binL=()=>vc().bin||(VC.bin=ents(getIn(OPS(),['vids','bin'])).map(([id,v])=>({id,...v})).sort((a,b)=>(+b.rmAt||0)-(+a.rmAt||0)));
@@ -2318,7 +2331,7 @@ function fld(f){
 }
 // Form ghalti se band ho jaye to likha hua yaad rehta hai (sirf naye video form)
 const DR={};
-document.addEventListener('input',e=>{if(SH&&SH.draft&&e.target.form&&e.target.form.id==='shf'&&['link','cap','title','note'].includes(e.target.name))(DR[SH.draft]=DR[SH.draft]||{})[e.target.name]=e.target.value;});
+document.addEventListener('input',e=>{if(SH&&SH.draft&&e.target.form&&e.target.form.id==='shf'&&['link','cap','title','note','scr','voice','comp'].includes(e.target.name))(DR[SH.draft]=DR[SH.draft]||{})[e.target.name]=e.target.value;});
 function form(o){
   if(o.draft&&DR[o.draft]){const d=DR[o.draft],w=a=>a.forEach(f=>{if(f.f)w(f.f);else if(d[f.k]!=null)f.v=d[f.k];});w(o.f);}
   SH=o;
@@ -2753,6 +2766,18 @@ A.vidPick=()=>{const l=accounts().filter(canSubX),C0=campaigns().filter(c=>campA
     +bs.map(b=>it(`data-a="stockAdd" data-id="${b.id}"`,'📦',b.n,'Stock, naye account ke liye',boxV(b).length+(b.goal?'/'+b.goal:''))).join(''));};
 A.vidAdd=d=>{const c=d.c?campOf(d.c):null,x=accByKey(c?c.acc:d.k);if(!x){toast(c?'Is campaign ka account chuna nahi gaya':'Account nahi mila',1);return;}
   if(c?!canSubC(c):!canSubX(x)){toast('Ye account aap ke paas nahi',1);return;}const h=c&&hotLock(c);if(h){toast('🔒 Pehle '+h.name+' poori karo',1);return;}vidForm(x,c,null,d.l);};
+
+A.vidVerdict=d=>{const v=vidOf(d.id);if(!v||!canVerdict(v))return;
+  form({title:'⭐ Manager verdict',sub:esc(accTitle(accByKey(v.acc)))+' · '+esc(v.title||String(v.cap||'').slice(0,60)),
+    f:[{k:'vst',l:'Verdict',t:'select',o:[['pass','✓ Pass (8-10)'],['fix','✏️ Fix first (6-7)'],['reject','✕ Reject (0-5)']],v:v.vst||'pass'},
+       {k:'vscore',l:'Score /10',t:'num',v:v.vscore==null?'':v.vscore,ph:'0-10'},
+       {k:'vbasis',l:'Basis — kyun? (competitor evidence, hook, chain, kamzor lines)',t:'area',v:v.vbasis,ph:'Competitor link/views/date, hook, question chain, exact fixes…'}],
+    save:'⭐ Verdict save karo',
+    go:f=>{const sc=Math.max(0,Math.min(10,parseInt(f.vscore,10)||0));
+      if(!String(f.vbasis||'').trim()){toast('Basis likho — bina wajah verdict nahi',1);return false;}
+      if(!vidOf(v.id)){toast('Ye video upload ho chuki hai',1);return false;}
+      upd('work/ops/vids/open/'+v.id,{vst:f.vst,vscore:sc,vbasis:String(f.vbasis).trim().slice(0,2000),vby:ME.role==='member'?ME.id:'admin',vat:nowMs()});
+      toast('⭐ Verdict lag gaya: '+sc+'/10');}});};
 A.vidEdit=d=>{const v=vidOf(d.id);if(!v||!canEditV(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}vidForm(x,campOf(v.camp),v);};
 function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>[l.id,l.n+(l.ar?', '+l.ar:'')+` (${l.c}/${l.mx})`];
   const cs=campaigns().filter(q=>q.acc===x.key&&((campAct(q)&&campLeft(q)>0&&canSubC(q)&&(!mkB(q)||canPlan(q))&&!hotLock(q))||q.id===v.camp||(c&&q.id===c.id)));
@@ -2765,7 +2790,7 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>
       ...(sg?[{k:'snd',l:'🎵 Competitor ki video ka link (jis ki awaz li)',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1,...sif},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos,...sif}]:[]),
       ...(go&&!lf.length&&l0==='+'?[{k:'locn',l:'📍 Jagah ka naam, shehar',ph:'voco Times Square, New York',...sif}]:go?[{k:'loc',l:'📍 Kis location ki video hai',t:'select',o:[...(l0==='='?[['=',v.ln]]:[]),...lf.map(LO),['+','Doosri jagah, naam khud likho']],v:l0,...sif},{k:'locn',l:'Jagah ka naam, shehar',ph:'voco Times Square, New York',if:['loc','+']}]:[]),
       {k:'link',l:'📁 Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1},{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap},
-      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note}]}],
+      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note},{k:'scr',l:'📝 Script (link ya poora script)',t:'area',v:v.scr,ph:'Drive/Doc link ya script yahan likho'},{k:'voice',l:'🎙 Voice ka link (Drive)',v:v.voice,ph:'https://drive.google.com/file/d/…',paste:1},{k:'comp',l:'🏆 Competitor video ka link (jis se script nikli)',v:v.comp,ph:'https://www.tiktok.com/@…/video/…',paste:1}]}],
     save:isNew?'📤 Bhejo':bk?'📤 Dobara bhejo':'✓ Save',
     go:f=>{if(f.dd==='t')f.day=TODAY;else if(f.dd==='k')f.day=ND;if(f.day!==sl.day&&f.time===(sl.time||''))f.time=slTimes(x,c)(f.day);
       {const q=f.camp&&!(f.acc&&f.acc!==x.key)&&campOf(f.camp);if(q&&isNew&&(!c||q.id!==c.id)&&f.day<campPD(q)){f.day=campPD(q);toast('📅 '+dayFull(f.day)+' ko post hogi');}if(q&&campSoon(q)&&f.day<campDay(q)){f.day=campDay(q);toast('📅 Post ka din '+dayFull(f.day)+' rakha, campaign tab aayegi');}}
@@ -2788,7 +2813,7 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>
       const dup=[...OVID(),...DAYS.flatMap(d=>DVID(d))].filter(q=>q.id!==v.id&&linkKey(q.link)===linkKey(u));
       if(dup.some(q=>q.acc===y.key)){toast('Ye video pehle bhej chuke ho',1);return false;}
       if(dup.length&&!confirm('Yahi video doosre account par bhi hai. Phir bhi bhejni hai?'))return false;
-      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null,ln:LN?LN.n:null,la:LN&&LN.ar||null,ll:LN&&LN.l||null};
+      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,scr:String(f.scr||'').trim().slice(0,8000)||null,voice:safeUrl(f.voice)||null,comp:safeUrl(f.comp)||null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null,ln:LN?LN.n:null,la:LN&&LN.ar||null,ll:LN&&LN.l||null};
       const nid=LI==='+'?uid('l'):LI;o.loc=nid||null;
       const locSave=vid=>{if(!LN||!nid)return;const P=y.path+'/ops/loc/'+nid;if(LI==='+'){const q={n:LN.n,ar:LN.ar||null,l:LN.l||null,note:LN.note||null,created:nowMs(),by:ME.id,vs:{[vid]:TODAY}};Object.keys(q).forEach(k=>q[k]==null&&delete q[k]);put(P,q);}else locPut(P,(accByKey(y.key).o.loc||{})[nid],vid);};
       if(isNew){const mk=(cc?campMk(cc):x.o.owner)||ME.id,cr=member(mk)&&upOf(x)&&upOf(x)!==mk?mk:null,n={...o,acc:x.key,maker:mk,cday:TODAY,created:nowMs(),cr,upl:isSplit(x)?upOf(x):null,sep:camp&&dualC(x)?1:null};Object.keys(n).forEach(k=>n[k]==null&&delete n[k]);
