@@ -1057,7 +1057,7 @@ function progHome(){const pr=myProg(),P=PROGS[pr],m=member(ME.id)||{};
   return `<div class="hi"><div class="sub">${dateL()}</div><h2>${P.ic} ${P.n}</h2><div class="sub">${esc(m.name||'')} · sirf ye program</div></div>
   <div class="hero"><div class="hrow" style="margin-top:0">${ring(pct(s.n,s.t),s.t&&s.n>=s.t?'#22c55e':P.c,112,`<b class="num" style="font-size:27px">${s.n}<span style="font-size:14px;color:var(--t3)">/${s.t}</span></b><small>aaj bani</small>`,9)}<div class="stl"><div><span>📱 Accounts</span><b class="num">${s.L.length}</b></div><div><span>⏳ Upload baqi</span><b class="num" style="color:${s.late?'#f87171':''}">${s.q}${s.late?` <small>${s.late} late</small>`:''}</b></div><div><span>✅ Tasks baqi</span><b class="num">${tk.length}</b></div></div></div></div>
   <div class="qa"><button data-a="taskAdd">＋ Task do</button><button data-a="go" data-v="acc">📱 Accounts</button><button data-a="vidPick">🎬 Video submit</button></div>
-  ${sec('📱 Mere program ke accounts','',s.L.length?`<div class="list">${s.L.slice(0,20).map(x=>`<div class="card" data-a="open" data-v="acc" data-k="${x.key}" style="cursor:pointer"><div class="between"><b>${CAT[catOf(x)][0]} ${esc(accTitle(x))}</b><span class="num">${Math.min(wkN(x),wantTgt(x))}/${wantTgt(x)}</span></div><div class="sub">🎬 ${x.o.owner?esc(mName(x.o.owner)):'koi nahi'}${upOf(x)&&upOf(x)!==x.o.owner?' · 📤 '+esc(mName(upOf(x))):''}</div></div>`).join('')}</div>`:empty('Abhi is program mein koi account nahi. Admin naya account is program mein add kare to khud yahan aa jayega.'))}`;}
+  ${scriptDash()}${sec('📱 Mere program ke accounts','',s.L.length?`<div class="list">${s.L.slice(0,20).map(x=>`<div class="card" data-a="open" data-v="acc" data-k="${x.key}" style="cursor:pointer"><div class="between"><b>${CAT[catOf(x)][0]} ${esc(accTitle(x))}</b><span class="num">${Math.min(wkN(x),wantTgt(x))}/${wantTgt(x)}</span></div><div class="sub">🎬 ${x.o.owner?esc(mName(x.o.owner)):'koi nahi'}${upOf(x)&&upOf(x)!==x.o.owner?' · 📤 '+esc(mName(upOf(x))):''}</div></div>`).join('')}</div>`:empty('Abhi is program mein koi account nahi. Admin naya account is program mein add kare to khud yahan aa jayega.'))}`;}
 V.home=()=>{
   if(!isAdm())return homeMember();
   const S=members().map(mStat).sort((a,b)=>!!setupNeed(b.m)-!!setupNeed(a.m)||sevSort(a,b)),L=accounts().filter(x=>liveAcc(x)&&member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),q=upVids(null),late=q.filter(isLate).length,w=S.filter(s=>!s.r.off),al=alerts(),tl=tasks().filter(t=>tLive(t)&&!tLinked(t)),ok=t>0&&n>=t;
@@ -1066,7 +1066,7 @@ V.home=()=>{
    <div class="hrow" style="margin-top:0">${ring(pct(n,t),ok?'#22c55e':'#8b7cff',112,`<b class="num" style="font-size:27px">${n}<span style="font-size:14px;color:var(--t3)">/${t}</span></b><small>videos bani</small>`,9)}
     <div class="stl"><div data-a="go" data-v="vid"><span>📤 Upload hui</span><b class="num" style="color:#4ade80">${DVID(TODAY).length}</b></div><div data-a="go" data-v="vid"><span>⏳ Upload baqi</span><b class="num" style="color:${late?'#f87171':''}">${q.length}${late?` <small>${late} late</small>`:''}</b></div>${(k=>k.t?`<div data-a="go" data-v="vid"><span>🌙 ${dSh(k.d)} ki tayyar</span><b class="num" style="color:${k.n>=k.t?'#4ade80':''}">${k.n}/${k.t}</b></div>`:'')(kSt(L))}<div data-a="go" data-v="att"><span>✅ Kaam poora</span><b class="num">${w.filter(s=>s.r.done).length}/${w.filter(s=>s.i.tgt>0).length}</b></div></div></div></div>
   <div class="qa q5"><button data-a="taskAdd">${I('check')}Task do</button><button data-a="campAdd">${I('pad')}Campaign</button><button data-a="accAdd">${I('phone')}Account</button><button data-a="memAdd">${I('user')}Member</button><button data-a="go" data-v="fb">${I('fb','#4f9dff')}${fbo?fbo+' baqi':'Facebook'}</button></div>
-  ${ecoHtml()}${lvAsk(humans())}<div class="cols"><div>${sec('Team aaj','<button class="btn sm ghost" data-a="go" data-v="team">Sab dekho ›</button>',S.length?`<div class="list">${S.slice(0,8).map(mCard).join('')}</div>${S.length>8?`<button class="btn" style="width:100%;margin-top:8px" data-a="go" data-v="team">Aur ${S.length-8} member</button>`:''}`:empty('Abhi koi member nahi<br><br><button class="btn pri" data-a="memAdd">＋ Pehla member add karo</button>'))}</div><div>
+  ${scriptDash()}${ecoHtml()}${lvAsk(humans())}<div class="cols"><div>${sec('Team aaj','<button class="btn sm ghost" data-a="go" data-v="team">Sab dekho ›</button>',S.length?`<div class="list">${S.slice(0,8).map(mCard).join('')}</div>${S.length>8?`<button class="btn" style="width:100%;margin-top:8px" data-a="go" data-v="team">Aur ${S.length-8} member</button>`:''}`:empty('Abhi koi member nahi<br><br><button class="btn pri" data-a="memAdd">＋ Pehla member add karo</button>'))}</div><div>
   ${al.length?sec('Dhyan do',al.length>4?`<span class="chip">${al.length}</span>`:'',alertHtml(al.slice(0,4))):''}
   ${tl.length?sec('Tasks','',taskList(tl.sort((a,b)=>taskDoneView(a,1)-taskDoneView(b,1)).slice(0,6),true)):''}</div></div>`;
 };
@@ -1076,7 +1076,7 @@ function homeMember(){
   return `<div class="hi"><div class="sub">${dateL()}</div><h2>${hello()}, ${esc(m.name||'')} 👋</h2></div>
   ${on?inCard(m,i)+(dutyHtml()||idleCard(m)):''}${m.ai?'':myAttHtml(m)+lvMine()}
   ${al.length?`<div style="margin-top:12px">${alertHtml(al.slice(0,3))}</div>`:''}
-  ${pipeHome()}${on&&isMk()?'<button class="fab" data-a="vidPick">🎬 Video submit</button>':''}`;
+  ${scriptDash()}${pipeHome()}${on&&isMk()?'<button class="fab" data-a="vidPick">🎬 Video submit</button>':''}`;
 }
 // Abhi koi kaam nahi: khali screen ke bajaye saaf batao ke aage kya hoga
 function idleCard(m){const n=setupNeed(m);if(!n)return `<div class="card" style="text-align:center;padding:26px 18px"><b style="font-size:16px">${isUp()?'Abhi koi video nahi aayi':'Aaj koi kaam nahi 🎉'}</b><div class="sub" style="margin-top:4px">Naya kaam aate hi yahan khud dikhega</div></div>`;
@@ -1232,7 +1232,7 @@ V.acc=()=>{
 };
 function accDetail(x){
   const adm=isAdm(),a=x.a,C=CAT[catOf(x)],tab=adm?AT:'';
-  const top=`<div class="hero" style="--hc:${C[2]}"><span class="hic">${C[0]}</span><div class="row" style="gap:14px;position:relative"><div class="pav lg" style="--pc:${C[2]}">${esc(ini(a.name))}</div><div style="min-width:0;flex:1"><h2 style="word-break:break-word">${esc(accTitle(x))}</h2><div class="sub">${C[0]} ${C[1]}</div></div></div></div>`;
+  const top=`<div class="hero" style="--hc:${C[2]}"><span class="hic">${C[0]}</span><div class="row" style="gap:14px;position:relative"><div class="pav lg" style="--pc:${C[2]}">${esc(ini(a.name))}</div><div style="min-width:0;flex:1"><h2 style="word-break:break-word">${esc(accTitle(x))}</h2><div class="sub">${C[0]} ${C[1]}</div>${teamLbl(x)?`<div class="sub" style="margin-top:3px">${esc(teamLbl(x))}</div>`:''}</div></div></div>`;
   if(!adm)return top+accDay(x)+(isGo(x)?locSec(x):'')+compSec(x);
   return top+`<div class="seg2 sec">${[['day','📊 Aaj'],...(isGo(x)?[['loc','📍 Locations · '+locFree(x).length]]:[]),['comp','🥊 Competitors · '+comps(x).length],['det','📋 Details']].map(([k,t])=>`<button data-a="accTab" data-v="${k}" class="${tab===k?'on':''}">${t}</button>`).join('')}</div>`
     +(tab==='loc'&&isGo(x)?locSec(x):tab==='comp'?compSec(x):tab==='det'?accInfo(x):accDay(x));}
@@ -1912,8 +1912,57 @@ const scrHtml=v=>{const sc=String(v.scr||'').trim(),vo=safeUrl(v.voice),cp=safeU
   const chip=(u,l)=>u?`<a class="pp" style="font-size:11.5px;text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${l} ↗</a>`:'';
   const scChip=sc?(safeUrl(sc)?chip(safeUrl(sc),'📝 Script'):`<span class="pp" style="font-size:11.5px">📝 Script: ${esc(sc.slice(0,80))}${sc.length>80?'…':''}</span>`):'';
   const vdChip=vd?`<span class="pp ${vd==='pass'?'g':vd==='fix'?'a':'r'}" style="font-size:11.5px">${vd==='pass'?'✓ Pass':vd==='fix'?'✏️ Fix first':'✕ Reject'}${v.vscore!=null?' · '+esc(v.vscore)+'/10':''}</span>`:'';
-  return `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${scChip}${chip(vo,'🎙 Voice')}${chip(cp,'🏆 Competitor')}${vdChip}</div>${vd&&v.vbasis?`<div class="sub" style="margin-top:6px">⭐ Manager: ${esc(v.vbasis)}${v.vby?' <small>— '+esc(mName(v.vby))+'</small>':''}</div>`:''}`;};
+  return `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${scChip}${chip(vo,'🎙 Voice')}${vo?`<a class="pp" style="font-size:11.5px;text-decoration:none" href="${esc(vo)}" download target="_blank" rel="noopener noreferrer">⬇ Voice download</a>`:''}${chip(cp,'🏆 Competitor')}${vdChip}</div>${vo?`<audio controls preload="none" src="${esc(vo)}" style="width:100%;margin-top:8px;height:36px"></audio>`:''}${v.vdur?`<div class="sub" style="margin-top:4px">🎙 Voice ${Math.round(+v.vdur)}s ${+v.vdur>60?'✓ 1min se upar':'⚠️ 1min se kam — post nahi hogi'}</div>`:''}${vd&&v.vbasis?`<div class="sub" style="margin-top:6px">⭐ Manager: ${esc(v.vbasis)}${v.vby?' <small>— '+esc(mName(v.vby))+'</small>':''}</div>`:''}`;};
 const verdictBtn=v=>canVerdict(v)&&vidOf(v.id)?`<button class="btn sm ghost" data-a="vidVerdict" data-id="${esc(v.id)}">⭐ Verdict</button>`:'';
+
+// ── Simple Scripting Dashboard (2026-12-30): Muse ka kaam ek nazar mein ──
+// 3 CRP accounts · researcher status · script · voice >1min · manager score ·
+// post sirf 10/10 · aaj ke tasks/deadline · Sami uploader. Data purana hi hai,
+// naye optional fields: vdur (voice seconds). PIN/salary/login nahi chhue.
+function crpThree(){
+  const L=accounts().filter(x=>liveAcc(x));
+  const key=x=>String((x.o.label||'')+' '+String(x.a.name||'')).toLowerCase();
+  const want=[/sara/,/pocket/,/selfcare|self care/];
+  const out=[];
+  want.forEach(r=>{const x=L.find(y=>r.test(key(y))&&!out.includes(y));if(x)out.push(x);});
+  if(out.length<3)L.filter(x=>x.a.monetized&&!out.includes(x)).forEach(x=>{if(out.length<3)out.push(x);});
+  return out.slice(0,3);
+}
+function scrLatest(x){
+  const all=[...OVID().filter(v=>v.acc===x.key),...DVID(TODAY).filter(v=>v.acc===x.key)];
+  const scored=v=>(v.scr?2:0)+(v.voice?2:0)+(v.comp?1:0)+(v.vst?2:0);
+  return all.sort((a,b)=>scored(b)-scored(a)||(+b.created||0)-(+a.created||0))[0]||null;
+}
+function scrStatus(v){
+  if(!v||(!v.scr&&!v.voice))return ['🔍 Research baqi','var(--t3)'];
+  if(v.vst==='pass'&&+v.vscore>=10&&v.voice&&+v.vdur>60)return ['✅ 10/10 — post ready','#4ade80'];
+  if(v.vst)return [(v.vst==='fix'?'✏️ Fix first':'✕ Reject')+(v.vscore!=null?' · '+v.vscore+'/10':''),'#fbbf24'];
+  if(v.scr&&v.voice)return ['⭐ Manager check baqi','#38bdf8'];
+  if(v.scr)return ['🎙 Voice baqi','#38bdf8'];
+  return ['📝 Script baqi','#38bdf8'];
+}
+function scriptDash(){
+  if(!(isAdm()||isAi()||myProg()==='crp'||isHeadOf('crp')))return '';
+  const accs=crpThree();if(!accs.length)return '';
+  const sami=members().find(m=>/^sami$/i.test(String(m.name||'').trim()));
+  const tk=tasks().filter(t=>tLive(t)&&(t.date===TODAY||t.deadline===TODAY||tKind(t)==='daily'));
+  const rows=accs.map(x=>{
+    const v=scrLatest(x),[st,cl]=scrStatus(v);
+    const vd=v&&+v.vdur>0?Math.round(+v.vdur)+'s'+(+v.vdur>60?' ✓ >1min':' ⚠️ 1min se kam'):'—';
+    const chip=(on,l)=>`<span class="pp ${on?'g':''}" style="font-size:11px">${on?'✓':'○'} ${l}</span>`;
+    return `<div class="card" style="padding:14px" data-a="accOpen" data-k="${esc(x.key)}">
+      <div class="between" style="align-items:flex-start"><div style="min-width:0"><b style="font-size:15px">${esc(accTitle(x))}</b>
+      <div class="sub">${esc(teamLbl(x)||'Team set nahi')}</div></div>
+      <b style="color:${cl};font-size:13px;text-align:right">${esc(st)}</b></div>
+      <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">${chip(!!(v&&v.scr),'📝 Script')}${chip(!!(v&&v.voice),'🎙 Voice '+vd)}${chip(!!(v&&v.comp),'🏆 Competitor')}${chip(!!(v&&v.vst),'⭐ Manager'+(v&&v.vscore!=null?' '+esc(v.vscore)+'/10':''))}</div>
+      ${v&&safeUrl(v.voice)?`<audio controls preload="none" src="${esc(safeUrl(v.voice))}" style="width:100%;margin-top:8px;height:36px"></audio><div style="margin-top:6px"><a class="pp" style="font-size:11px;text-decoration:none" href="${esc(safeUrl(v.voice))}" download target="_blank" rel="noopener noreferrer">⬇ Voice download</a></div>`:''}${v&&v.vbasis?`<div class="sub" style="margin-top:7px">⭐ ${esc(String(v.vbasis).slice(0,140))}</div>`:''}
+    </div>`;}).join('');
+  const taskLine=tk.length?tk.slice(0,5).map(t=>`<div class="sub">✅ ${esc(t.text||'Task')}${t.to&&member(t.to)?' · '+esc(mName(t.to)):''}${t.deadline?' · ⏰ '+esc(t.deadline):t.date?' · '+esc(t.date):''}</div>`).join(''):'<div class="sub">Aaj koi task nahi</div>';
+  return sec('✍️ Scripting Dashboard',`<span class="chip">Post sirf 10/10</span>`,
+    `<div class="list">${rows}</div>
+     <div class="card" style="padding:14px;margin-top:10px"><b>📅 Aaj ke tasks</b><div style="margin-top:6px">${taskLine}</div>
+     <div class="sub" style="margin-top:8px">📤 Uploader: <b>${sami?esc(sami.name):'Sami set nahi'}</b> · Researcher subah 9 baje · Voice lazmi 1 minute se upar</div></div>`);
+}
 // Creator: bheji hui video ka haal
 function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=dueLbl(v);
   return `<div class="card vc ${bk?'hot':''}">${vHead(v,`<span class="pp ${bk?'r':c==='r'?'r':'a'}" style="font-size:11px">${bk?'↩ Wapas aayi':'📤 Upload hona baqi'}</span>`)}
@@ -2769,15 +2818,17 @@ A.vidAdd=d=>{const c=d.c?campOf(d.c):null,x=accByKey(c?c.acc:d.k);if(!x){toast(c
 
 A.vidVerdict=d=>{const v=vidOf(d.id);if(!v||!canVerdict(v))return;
   form({title:'⭐ Manager verdict',sub:esc(accTitle(accByKey(v.acc)))+' · '+esc(v.title||String(v.cap||'').slice(0,60)),
-    f:[{k:'vst',l:'Verdict',t:'select',o:[['pass','✓ Pass (8-10)'],['fix','✏️ Fix first (6-7)'],['reject','✕ Reject (0-5)']],v:v.vst||'pass'},
+    f:[{k:'vst',l:'Verdict',t:'select',o:[['pass','✓ Pass — sirf 10/10'],['fix','✏️ Fix first (6-9)'],['reject','✕ Reject (0-5)']],v:v.vst||'pass'},
        {k:'vscore',l:'Score /10',t:'num',v:v.vscore==null?'':v.vscore,ph:'0-10'},
        {k:'vbasis',l:'Basis — kyun? (competitor evidence, hook, chain, kamzor lines)',t:'area',v:v.vbasis,ph:'Competitor link/views/date, hook, question chain, exact fixes…'}],
     save:'⭐ Verdict save karo',
     go:f=>{const sc=Math.max(0,Math.min(10,parseInt(f.vscore,10)||0));
+      if(f.vst==='pass'&&sc<10){toast('Pass sirf 10/10 par — warna Fix first do',1);return false;}
       if(!String(f.vbasis||'').trim()){toast('Basis likho — bina wajah verdict nahi',1);return false;}
       if(!vidOf(v.id)){toast('Ye video upload ho chuki hai',1);return false;}
       upd('work/ops/vids/open/'+v.id,{vst:f.vst,vscore:sc,vbasis:String(f.vbasis).trim().slice(0,2000),vby:ME.role==='member'?ME.id:'admin',vat:nowMs()});
       toast('⭐ Verdict lag gaya: '+sc+'/10');}});};
+A.accOpen=d=>{OPEN.acc=d.k;VIEW='acc';draw();};
 A.vidEdit=d=>{const v=vidOf(d.id);if(!v||!canEditV(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}vidForm(x,campOf(v.camp),v);};
 function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>[l.id,l.n+(l.ar?', '+l.ar:'')+` (${l.c}/${l.mx})`];
   const cs=campaigns().filter(q=>q.acc===x.key&&((campAct(q)&&campLeft(q)>0&&canSubC(q)&&(!mkB(q)||canPlan(q))&&!hotLock(q))||q.id===v.camp||(c&&q.id===c.id)));
@@ -2790,7 +2841,7 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>
       ...(sg?[{k:'snd',l:'🎵 Competitor ki video ka link (jis ki awaz li)',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1,...sif},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos,...sif}]:[]),
       ...(go&&!lf.length&&l0==='+'?[{k:'locn',l:'📍 Jagah ka naam, shehar',ph:'voco Times Square, New York',...sif}]:go?[{k:'loc',l:'📍 Kis location ki video hai',t:'select',o:[...(l0==='='?[['=',v.ln]]:[]),...lf.map(LO),['+','Doosri jagah, naam khud likho']],v:l0,...sif},{k:'locn',l:'Jagah ka naam, shehar',ph:'voco Times Square, New York',if:['loc','+']}]:[]),
       {k:'link',l:'📁 Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1},{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap},
-      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note},{k:'scr',l:'📝 Script (link ya poora script)',t:'area',v:v.scr,ph:'Drive/Doc link ya script yahan likho'},{k:'voice',l:'🎙 Voice ka link (Drive)',v:v.voice,ph:'https://drive.google.com/file/d/…',paste:1},{k:'comp',l:'🏆 Competitor video ka link (jis se script nikli)',v:v.comp,ph:'https://www.tiktok.com/@…/video/…',paste:1}]}],
+      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note},{k:'scr',l:'📝 Script (link ya poora script)',t:'area',v:v.scr,ph:'Drive/Doc link ya script yahan likho'},{k:'voice',l:'🎙 Voice ka link (Drive)',v:v.voice,ph:'https://drive.google.com/file/d/…',paste:1},{k:'comp',l:'🏆 Competitor video ka link (jis se script nikli)',v:v.comp,ph:'https://www.tiktok.com/@…/video/…',paste:1},{k:'vdur',l:'🎙 Voice kitne second ki hai? (60 se upar lazmi)',t:'num',v:v.vdur==null?'':v.vdur,ph:'64'}]}],
     save:isNew?'📤 Bhejo':bk?'📤 Dobara bhejo':'✓ Save',
     go:f=>{if(f.dd==='t')f.day=TODAY;else if(f.dd==='k')f.day=ND;if(f.day!==sl.day&&f.time===(sl.time||''))f.time=slTimes(x,c)(f.day);
       {const q=f.camp&&!(f.acc&&f.acc!==x.key)&&campOf(f.camp);if(q&&isNew&&(!c||q.id!==c.id)&&f.day<campPD(q)){f.day=campPD(q);toast('📅 '+dayFull(f.day)+' ko post hogi');}if(q&&campSoon(q)&&f.day<campDay(q)){f.day=campDay(q);toast('📅 Post ka din '+dayFull(f.day)+' rakha, campaign tab aayegi');}}
@@ -2810,10 +2861,12 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>
       if(moved&&f.time&&dueMs(f)<nowMs()-5*6e4){toast('Ye waqt guzar chuka hai',1);return false;}
       if(cc&&cc.deadline&&f.day>cc.deadline&&camp!==v.camp){toast('Campaign ki deadline '+dayFull(cc.deadline)+' hai',1);return false;}
       if(cc&&camp!==v.camp&&campLeft(cc)<1){toast('Is campaign ki saari videos ban chuki hain',1);return false;}
+      if((String(f.scr||'').trim()||f.voice)&&!(String(f.scr||'').trim()&&safeUrl(f.voice))){toast('📝 Script ke saath 🎙 voice lazmi hai — dono daalo',1);return false;}
+      if(f.voice&&!(+f.vdur>60)){toast('🎙 Voice 1 minute se upar lazmi hai — seconds likho (60 se zyada)',1);return false;}
       const dup=[...OVID(),...DAYS.flatMap(d=>DVID(d))].filter(q=>q.id!==v.id&&linkKey(q.link)===linkKey(u));
       if(dup.some(q=>q.acc===y.key)){toast('Ye video pehle bhej chuke ho',1);return false;}
       if(dup.length&&!confirm('Yahi video doosre account par bhi hai. Phir bhi bhejni hai?'))return false;
-      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,scr:String(f.scr||'').trim().slice(0,8000)||null,voice:safeUrl(f.voice)||null,comp:safeUrl(f.comp)||null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null,ln:LN?LN.n:null,la:LN&&LN.ar||null,ll:LN&&LN.l||null};
+      const o={link:u,cap:f.cap,day:f.day,time:f.time||null,title:f.title||null,note:f.note||null,scr:String(f.scr||'').trim().slice(0,8000)||null,voice:safeUrl(f.voice)||null,comp:safeUrl(f.comp)||null,vdur:+f.vdur>0?Math.round(+f.vdur):null,camp:camp||null,st:'ready',why:null,snd:snd||null,nos:nos||null,ln:LN?LN.n:null,la:LN&&LN.ar||null,ll:LN&&LN.l||null};
       const nid=LI==='+'?uid('l'):LI;o.loc=nid||null;
       const locSave=vid=>{if(!LN||!nid)return;const P=y.path+'/ops/loc/'+nid;if(LI==='+'){const q={n:LN.n,ar:LN.ar||null,l:LN.l||null,note:LN.note||null,created:nowMs(),by:ME.id,vs:{[vid]:TODAY}};Object.keys(q).forEach(k=>q[k]==null&&delete q[k]);put(P,q);}else locPut(P,(accByKey(y.key).o.loc||{})[nid],vid);};
       if(isNew){const mk=(cc?campMk(cc):x.o.owner)||ME.id,cr=member(mk)&&upOf(x)&&upOf(x)!==mk?mk:null,n={...o,acc:x.key,maker:mk,cday:TODAY,created:nowMs(),cr,upl:isSplit(x)?upOf(x):null,sep:camp&&dualC(x)?1:null};Object.keys(n).forEach(k=>n[k]==null&&delete n[k]);
@@ -2879,7 +2932,8 @@ function vidCount(v,n,w){
   if(n>0&&+c.req>0&&p>=+c.req){if(!c.fullAt)put(P+'/fullAt',TODAY);toast('🎉 Campaign ki saari videos ho gayin, History mein chali gayi');}
   if(n<0&&c.fullAt&&p<(+c.req||0))put(P+'/fullAt',null);}
 const ttUrl=s=>{s=String(s||'').trim();if(!s)return '';const u=safeUrl(s);return u&&/(^|\.)tiktok\.com$/i.test(new URL(u).hostname)?u:null;};
-A.vidPost=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}
+A.vidPost=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;
+  if((v.scr||v.voice)&&!(v.vst==='pass'&&+v.vscore>=10&&v.voice&&+v.vdur>60)){toast('⭐ Script wali video sirf 10/10 manager pass + 1min se upar voice par post hogi',1);return;}const x=accByKey(v.acc);if(!x){toast('Account nahi mila',1);return;}
   {const c=campOf(v.camp);if(c&&campSoon(c)&&!confirm('Ye campaign '+whenLbl(campDay(c))+' aayegi. Kya video waqai abhi post ho chuki hai?'))return;if(!(c&&campSoon(c))&&v.day>TODAY&&!confirm(`Ye video ${dSh(v.day)} ke liye hai. Kya aaj hi post ho chuki hai?`))return;}
   form({title:'✓ '+esc(accTitle(x))+' par post ho gayi?',sub:needSnd(v)&&v.snd?'🎵 Competitor ke sound par post ki thi? TikTok par post karne ke baad hi dabao.':'TikTok par post karne ke baad hi dabao.',f:[...(goV(v)?[{k:'gt',l:'GREEN location tag laga diya'+(v.ln?': '+esc(v.ln):''),t:'check'}]:[]),{k:'url',l:'TikTok video ka link (optional, baad mein bhi daal sakte ho)',ph:'https://www.tiktok.com/@…/video/…',paste:1}],save:'✓ Haan, post ho gayi',
     go:f=>{const url=ttUrl(f.url);if(url===null){toast('TikTok ka sahi link daalo ya khali chhoro',1);return false;}
