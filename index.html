@@ -740,7 +740,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isAi()||isScripter();
-const APP_VER='2027.8';
+const APP_VER='2027.9';
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1983,35 +1983,44 @@ function crpThree(){
   const L=accounts().filter(x=>liveAcc(x)&&catOf(x)==='mon');
   return L.length?L:accounts().filter(x=>liveAcc(x)&&x.a.monetized);
 }
-function scrLatest(x){
-  const all=[...OVID().filter(v=>v.acc===x.key&&(v.svm||v.scr||v.voice)),...DVID(TODAY).filter(v=>v.acc===x.key&&(v.svm||v.scr||v.voice))];
-  const scored=v=>(v.scr?2:0)+(v.voice?2:0)+(v.comp?1:0)+(v.vst?2:0);
-  return all.sort((a,b)=>scored(b)-scored(a)||(+b.created||0)-(+a.created||0))[0]||null;
+function scrEntries(x){
+  const seen={},all=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x.key&&(v.svm||v.scr||v.voice)&&(v.cday||v.day||TODAY)===TODAY&&!seen[v.id]&&(seen[v.id]=1));
+  return all.sort((a,b)=>(+b.created||0)-(+a.created||0));
 }
+function scrLatest(x){return scrEntries(x)[0]||null;}
 function scrStatus(v){
   if(!v||(!v.scr&&!v.voice))return ['🔍 Script baqi','var(--t3)'];
-  if(v.vst==='pass'&&v.voice&&+v.vdur>60)return ['✅ Tayyar','#4ade80'];
+  const full=v.scr&&v.voice&&v.comp&&+v.vdur>60;
+  if(v.vst==='pass'&&full)return ['✅ Tayyar','#4ade80'];
   if(v.vst)return [v.vst==='fix'?'✏️ Fix first':'✕ Reject','#fbbf24'];
-  if(v.scr&&v.voice)return ['⭐ Check baqi','#38bdf8'];
+  if(full)return ['⭐ Check baqi','#38bdf8'];
+  if(v.scr&&v.voice)return ['🏆 Competitor baqi','#38bdf8'];
   if(v.scr)return ['🎙 Voice baqi','#38bdf8'];
   return ['📝 Script baqi','#38bdf8'];
 }
 function scriptDash(){
   if(!(isAdm()||canScriptMode()||myProg()==='crp'||isHeadOf('crp')||isReviewerM(member(ME.id))))return '';
-  const accs=crpThree();if(!accs.length)return '';
+  const seeAll=isAdm()||myProg()==='crp'||isHeadOf('crp')||isReviewerM(member(ME.id));
+  const accs=crpThree().filter(x=>seeAll||isMakerOf(x)||scrEntries(x).some(v=>v.maker===ME.id));
+  if(!accs.length)return canScriptMode()?sec('✍️ Scripting','',empty('Abhi koi account assign nahi — Admin se account assign karwao')):'';
   const rows=accs.map(x=>{
-    const v=scrLatest(x),[st,cl]=scrStatus(v),vo=v&&safeUrl(v.voice);
-    const vd=v&&+v.vdur>0?Math.round(+v.vdur)+'s'+(+v.vdur>60?' ✓':' ⚠️'):'';
+    const es=scrEntries(x),tgt=Math.max(1,wantTgt(x)||3),v=es[0]||null,[st,cl]=scrStatus(v);
     const chip=(on,l)=>`<span class="pp ${on?'g':''}" style="font-size:11px">${on?'✓':'○'} ${l}</span>`;
-    return `<div class="card" style="padding:14px" data-a="accOpen" data-k="${esc(x.key)}">
-      <div class="between" style="align-items:flex-start"><div style="min-width:0"><b style="font-size:15px">${esc(accTitle(x))}</b>
+    const ent=es.map((e,i)=>{const [es2,ec]=scrStatus(e),vo=safeUrl(e.voice),cp=safeUrl(e.comp),vd=+e.vdur>0?Math.round(+e.vdur)+'s'+(+e.vdur>60?' ✓':' ⚠️'):'';
+      return `<div style="border-top:1px solid var(--bd2);padding:8px 0 2px;margin-top:8px">
+      <div class="between"><b style="font-size:13px">#${es.length-i}${e.title?' · '+esc(e.title):''}</b><b style="color:${ec};font-size:12px">${esc(es2)}</b></div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${chip(!!e.scr,'📝 Script')}${chip(!!e.voice,'🎙 Voice '+vd)}${cp?`<a class="pp g" style="font-size:11px;text-decoration:none" href="${esc(cp)}" target="_blank" rel="noopener noreferrer">✓ 🏆 Competitor ↗</a>`:chip(false,'🏆 Competitor')}${chip(!!e.vst,'⭐ Check')}${verdictBtn(e)}</div>
+      ${vo?`<audio controls preload="none" src="${esc(dlUrl(driveId(vo),vo))}" style="width:100%;margin-top:8px;height:36px"></audio>`:''}</div>`;}).join('');
+    return `<div class="card" style="padding:14px">
+      <div class="between" style="align-items:flex-start"><div style="min-width:0"><b style="font-size:15px;cursor:pointer" data-a="accOpen" data-k="${esc(x.key)}">${esc(accTitle(x))}</b>
       <div class="sub">✍️ ${v&&v.maker?esc(mName(v.maker)):'—'} · 📤 ${upOf(x)?esc(mName(upOf(x))):'—'}</div></div>
-      <b style="color:${cl};font-size:13px;text-align:right">${esc(st)}</b></div>
-      <div style="margin-top:9px;display:flex;gap:6px;flex-wrap:wrap">${chip(!!(v&&v.scr),'📝 Script')}${chip(!!(v&&v.voice),'🎙 Voice '+vd)}${chip(!!(v&&v.comp),'🏆 Competitor')}${chip(!!(v&&v.vst),'⭐ Check')}</div>
-      ${vo?`<audio controls preload="none" src="${esc(dlUrl(driveId(vo),vo))}" style="width:100%;margin-top:8px;height:36px"></audio>`:''}
+      <b style="color:${cl};font-size:13px;text-align:right">${esc(st)}<div class="sub num">Aaj ${Math.min(es.length,tgt)}/${tgt}</div></b></div>
+      <div class="bar" style="margin-top:9px"><i class="${es.length>=tgt?'ok':''}" style="width:${Math.min(100,es.length/tgt*100)}%"></i></div>
+      ${ent||'<div class="sub" style="margin-top:8px">Aaj abhi koi script nahi</div>'}
+      ${canSubX(x)?`<button class="btn pri" style="width:100%;margin-top:10px" data-a="vidAdd" data-k="${esc(x.key)}">➕ Script daalo</button>`:''}
     </div>`;}).join('');
-  const done=accs.filter(x=>scrStatus(scrLatest(x))[0].includes('Tayyar')).length;
-  return sec('✍️ Scripting',`<span class="chip">${done}/${accs.length} tayyar</span>`,`<div class="list">${rows}</div>`);
+  const done=accs.reduce((n,x)=>n+Math.min(scrEntries(x).length,Math.max(1,wantTgt(x)||3)),0),tot=accs.reduce((n,x)=>n+Math.max(1,wantTgt(x)||3),0);
+  return sec('✍️ Scripting',`<span class="chip">Aaj ${done}/${tot}</span>`,`<div class="list">${rows}</div>`);
 }
 // Creator: bheji hui video ka haal
 function mkCard(v){const x=accByKey(v.acc),bk=v.st==='back',K=esc(v.id),[t,c]=dueLbl(v);
@@ -2903,13 +2912,13 @@ function vidForm(x,c,v,lid){const isNew=!v;v=v||{};const bk=v.st==='back',LO=l=>
   form({title:(isNew?'🎬 ':'✏️ ')+esc(accTitle(x)),draft:isNew?'v'+x.key+(c?c.id:go?l0:''):'',sub:(isNew&&pt?`<b class="num" style="color:var(--tx)">${c?'🎮 '+esc(c.name)+' · ':'Aaj bani · '}${pn}/${pt}</b>`:'')+(c&&c.note?'<br>📋 '+esc(c.note):''),
     f:[...(svm?[{k:'mode',l:'✍️ Entry ki qisam (sirf AI / Scripter)',t:'seg',o:[['sv','📝 Script + Voice'],['vid','🎬 Video']],v:mode0}]:[]),
       ...(cs.length?[{k:'camp',l:'🎮 Campaign',t:'select',o:[['','Normal video'],...cs.map(q=>[q.id,q.name])],v:c?c.id:(v.camp||'')}]:[]),
-      {k:'dd',l:'Kis din post hogi',t:'seg',o:[['t',dO('☀️',TODAY)],['k',dO('🌙',ND)],['x','📅 Aur']],v:dd0},{k:'day',l:'Din chuno',t:'date',v:sl.day,if:['dd','x']},
+      ...(svm&&isNew&&!go?[]:[{k:'dd',l:'Kis din post hogi',t:'seg',o:[['t',dO('☀️',TODAY)],['k',dO('🌙',ND)],['x','📅 Aur']],v:dd0},{k:'day',l:'Din chuno',t:'date',v:sl.day,if:['dd','x']}]),
       ...(sg?[{k:'snd',l:'🎵 Competitor ki video ka link (jis ki awaz li)',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1,...sif},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos,...sif}]:[]),
       ...(go&&!lf.length&&l0==='+'?[{k:'locn',l:'📍 Jagah ka naam, shehar',ph:'voco Times Square, New York',...sif}]:go?[{k:'loc',l:'📍 Kis location ki video hai',t:'select',o:[...(l0==='='?[['=',v.ln]]:[]),...lf.map(LO),['+','Doosri jagah, naam khud likho']],v:l0,...sif},{k:'locn',l:'Jagah ka naam, shehar',ph:'voco Times Square, New York',if:['loc','+']}]:[]),
       ...(svm?[{k:'link',l:'📁 Video ka Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1,if:['mode','vid']}]:[{k:'link',l:'📁 Google Drive link',v:v.link,ph:'https://drive.google.com/file/d/…',paste:1}]),
       ...(svm?scrF:[]),
-      {k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap},
-      {t:'more',f:[...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note},...(svm?[]:scrF)]}],
+      ...(svm&&isNew&&!go?[]:[{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap}]),
+      {t:'more',f:[...(svm&&isNew&&!go?[{k:'dd',l:'Kis din post hogi',t:'seg',o:[['t',dO('☀️',TODAY)],['k',dO('🌙',ND)],['x','📅 Aur']],v:dd0},{k:'day',l:'Din chuno',t:'date',v:sl.day,if:['dd','x']},{k:'cap',l:'✍️ Caption + hashtags',t:'area',v:v.cap}]:[]),...(alt.length>1?[{k:'acc',l:'📱 Account',t:'select',o:alt.map(y=>[y.key,accTitle(y)]),v:x.key}]:[]),{k:'time',l:'🕒 Waqt',t:'time',v:sl.time},{k:'title',l:'Video ka naam',v:v.title},{k:'note',l:'Uploader ke liye note',v:v.note},...(svm?[]:scrF)]}],
     save:isNew?'📤 Bhejo':bk?'📤 Dobara bhejo':'✓ Save',
     go:f=>{if(f.dd==='t')f.day=TODAY;else if(f.dd==='k')f.day=ND;if(f.day!==sl.day&&f.time===(sl.time||''))f.time=slTimes(x,c)(f.day);
       {const q=f.camp&&!(f.acc&&f.acc!==x.key)&&campOf(f.camp);if(q&&isNew&&(!c||q.id!==c.id)&&f.day<campPD(q)){f.day=campPD(q);toast('📅 '+dayFull(f.day)+' ko post hogi');}if(q&&campSoon(q)&&f.day<campDay(q)){f.day=campDay(q);toast('📅 Post ka din '+dayFull(f.day)+' rakha, campaign tab aayegi');}}
