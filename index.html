@@ -522,6 +522,13 @@ nav svg{stroke-width:2}nav button{color:var(--t3);font-weight:600}nav button.on 
 /* TikTok GO */
 .vloc{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:16px;background:#2dd4bf14;border:1px solid #2dd4bf40}.vloc .sic{background:#2dd4bf22}.vloc b{word-break:break-word}.lnn{margin-top:7px;color:var(--t2)}.lnn b{color:var(--tx)}.lc{padding:14px}.lc b{word-break:break-word}.lc .sic{background:#2dd4bf1f}
 /* Facebook + hatayi hui */
+.big4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.big4 button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-height:132px;padding:18px;border-radius:22px;text-align:left;background:radial-gradient(300px 160px at 0% 0%,color-mix(in srgb,var(--bc) 26%,transparent),transparent 70%),linear-gradient(180deg,var(--s1),#0c0f15);border:1px solid var(--bd);color:var(--tx)}
+.big4 button:active{transform:scale(.97)}
+.big4 .bi{font-size:34px;line-height:1;margin-bottom:auto}
+.big4 b{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.big4 .bs{font-size:12.5px;color:var(--t3);font-weight:650}
+@media(min-width:700px){.big4{grid-template-columns:repeat(4,minmax(0,1fr))}.big4 button{min-height:150px}}
 .qa.q5{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.qa.q5 button{padding-left:2px;padding-right:2px;font-size:11px}@media(min-width:900px){.qa.q5 button{font-size:13px}}
 .fbh{display:flex;align-items:center;gap:12px}.fbh .sic{color:#4f9dff;background:#4f9dff1f}.fbh>div{flex:1;min-width:0}.fbh b,.fbr b{word-break:break-word}.fbr{display:flex;align-items:center;gap:10px;padding:12px}.fbr>div{flex:1;min-width:0}.fbr .sub{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.fbr .btn{flex:none;color:var(--tx);text-decoration:none}
 .stp.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -733,7 +740,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isAi()||isScripter();
-const APP_VER='2027.3';
+const APP_VER='2027.4';
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -977,12 +984,12 @@ window.addEventListener('popstate',e=>{HD=+(e.state&&e.state.g)||0;if(!ME)return
 // App install
 let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;draw();});window.addEventListener('appinstalled',()=>{INST=null;draw();});
 const isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-const MORE=['fb','sale','map','set','more','pay','team','att','ctrl','cards'],MINE=['more','set','mypay'];
+const MORE=['aaj','fb','sale','map','set','more','pay','team','att','ctrl','cards','vid','camp'],MINE=['more','set','mypay'];
 // Neeche zyada se zyada 5 button: 4 kaam ke + More. Jo na aayein wo More ke andar.
 const navItems=()=>{const a=navAll();return a.length<6&&!a.some(x=>x[0]==='cards'||x[0]==='tasks')?a:[...a.filter(x=>!['cards','more'].includes(x[0])&&(x[0]!=='tasks'||!isUp()&&!isMk())).slice(0,4),['more','☰','More']];};
 function navAll(){
   const cards=['cards','✍️','Cards'];
-  if(isAdm()){const vn=upVids(null).filter(isLate).length+backVids(null).length;return [['home','🏠','Home'],['vid','🎬','Videos'+(vn?`<span class="bdg">${vn}</span>`:'')],['acc','📱','Accounts'],['camp','🎮','Campaigns'],['more','☰','More']];}
+  if(isAdm()){const vn=upVids(null).filter(isLate).length+backVids(null).length;return [['home','🏠','Home'],['aaj','📅','Aaj'+(vn?`<span class="bdg">${vn}</span>`:'')],['team','👥','Team'],['acc','📱','Accounts'],['set','⚙️','Settings']];}
   if(myProg()){const it=[['home','🏠','Home'],['acc','📱','Accounts']];if(myProg()==='gaming'||isOpsAgent())it.push(['camp','🎮','Campaigns']);it.push(['tasks','✅','Tasks'],cards);return it;}
   const d=myDepts(),hd=(member(ME.id)||{}).head,it=[['home','🏠','Home']];
   if(isUp()){const n=upVids(isHeadOf('up')?null:ME.id).filter(v=>v.day<=TODAY).length;it.push(['up','📤','Upload'+(n?`<span class="bdg">${n}</span>`:'')]);}
@@ -994,9 +1001,9 @@ function navAll(){
   it.push(['tasks','✅','Tasks'],cards);return it;
 }
 // Page ka naam upar patti mein, saath "peeche" ka button
-const TTL={vid:'Videos',acc:'Accounts',camp:'Campaigns',cards:'Cards',more:'More',up:'Upload',make:'Banao',tasks:'Aaj ke kaam',att:'Team',team:'Team',set:'Settings',pay:'Payments',mypay:'Meri salary',ctrl:'Masle',sale:'Account sale',map:'Business structure',fb:'Facebook'};
+const TTL={aaj:'Aaj',vid:'Videos',acc:'Accounts',camp:'Campaigns',cards:'Cards',more:'More',up:'Upload',make:'Banao',tasks:'Aaj ke kaam',att:'Team',team:'Team',set:'Settings',pay:'Payments',mypay:'Meri salary',ctrl:'Masle',sale:'Account sale',map:'Business structure',fb:'Facebook'};
 function ttlNow(){const o=OPEN[VIEW];if(VIEW==='pay'&&PAYOPEN&&member(PAYOPEN))return mName(PAYOPEN);if(o&&(VIEW==='acc'||VIEW==='camp')){const x=accByKey(o);if(x)return accTitle(x);}if(o&&VIEW==='make')return o==='stock'?'Stock':(CAT[o]||[])[1]||TTL.make;return VIEW==='home'?'J2A Ops':VIEW==='att'&&myHead()?'Meri team':TTL[VIEW]||'J2A Ops';}
-const PIC={vid:'vid',acc:'phone',camp:'pad',cards:'cards',up:'up',make:'vid',tasks:'check',att:'users',team:'users',set:'gear',pay:'coin',mypay:'coin',ctrl:'warn',sale:'cash',map:'map',fb:'fb'};
+const PIC={aaj:'check',vid:'vid',acc:'phone',camp:'pad',cards:'cards',up:'up',make:'vid',tasks:'check',att:'users',team:'users',set:'gear',pay:'coin',mypay:'coin',ctrl:'warn',sale:'cash',map:'map',fb:'fb'};
 let H_T='';function headUI(){const b=VIEW!=='home'&&(navSub()||navUp()!=='home'),t=ttlNow(),k=b+t;if(k===H_T)return;H_T=k;$('#htt').textContent=t;$('#hbk').hidden=!b;$('#hlg').hidden=VIEW!=='home';if(!$('#hbk').innerHTML){$('#hbk').innerHTML=I('left');$('#hfn').innerHTML=I('find');}}
 // Kisi ek page mein ghalti ho to poori app band na ho
 function viewHtml(){try{return (V[VIEW]||V.home)();}catch(e){console.error(VIEW,e);return `<div class="empty">⚠️ Ye page abhi nahi khul saka<br><br><button class="btn pri" data-a="go" data-v="home">🏠 Home</button></div>`;}}
@@ -1085,13 +1092,25 @@ function progHome(){const pr=myProg(),P=PROGS[pr],m=member(ME.id)||{};
   ${scriptDash()}${sec('📱 Mere program ke accounts','',s.L.length?`<div class="list">${s.L.slice(0,20).map(x=>`<div class="card" data-a="open" data-v="acc" data-k="${x.key}" style="cursor:pointer"><div class="between"><b>${CAT[catOf(x)][0]} ${esc(accTitle(x))}</b><span class="num">${Math.min(wkN(x),wantTgt(x))}/${wantTgt(x)}</span></div><div class="sub">🎬 ${x.o.owner?esc(mName(x.o.owner)):'koi nahi'}${upOf(x)&&upOf(x)!==x.o.owner?' · 📤 '+esc(mName(upOf(x))):''}</div></div>`).join('')}</div>`:empty('Abhi is program mein koi account nahi. Admin naya account is program mein add kare to khud yahan aa jayega.'))}`;}
 V.home=()=>{
   if(!isAdm())return homeMember();
+  const L=accounts().filter(x=>liveAcc(x)&&member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),late=upVids(null).filter(isLate).length;
+  const btn=(v,ic,tt,ss,c)=>`<button data-a="go" data-v="${v}" style="--bc:${c}"><span class="bi">${ic}</span><b>${tt}</b><span class="bs">${ss}</span></button>`;
+  return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>${hello()}</h2></div>
+  <div class="big4">${btn('aaj','📅','Aaj',`${n}/${t} videos${late?` · ${late} late`:''}`,'#7c6cff')}${btn('team','👥','Team',members().length+' members','#38bdf8')}${btn('acc','📱','Accounts',accounts().filter(liveAcc).length+' accounts','#22c55e')}${btn('set','⚙️','Settings','Payments · PIN','#f59e0b')}</div>`;
+};
+let AAJT='kaam';
+V.aaj=()=>{
+  if(!isAdm())return homeMember();
   const S=members().map(mStat).sort((a,b)=>!!setupNeed(b.m)-!!setupNeed(a.m)||sevSort(a,b)),L=accounts().filter(x=>liveAcc(x)&&member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),q=upVids(null),late=q.filter(isLate).length,w=S.filter(s=>!s.r.off),al=alerts(),tl=tasks().filter(t=>tLive(t)&&!tLinked(t)),ok=t>0&&n>=t;
   const fbo=fbAll().filter(v=>v.st!=='done').length;
-  return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>${hello()}</h2></div>${trainingHtml()}<div class="hero">
+  const tabs=`<div class="seg2" style="margin-bottom:14px">${[['kaam','📅 Kaam'],['scr','✍️ Scripting'],['dept','🏢 Departments'],['eco','🌐 Ecosystem']].map(([k,tt])=>`<button data-a="aajTab" data-v="${k}" class="${AAJT===k?'on':''}">${tt}</button>`).join('')}</div>`;
+  if(AAJT==='scr')return tabs+(scriptDash()||empty('Scripting abhi khali hai'));
+  if(AAJT==='dept')return tabs+deptHtml();
+  if(AAJT==='eco')return tabs+ecoHtml();
+  return tabs+`<div class="hero">
    <div class="hrow" style="margin-top:0">${ring(pct(n,t),ok?'#22c55e':'#8b7cff',112,`<b class="num" style="font-size:27px">${n}<span style="font-size:14px;color:var(--t3)">/${t}</span></b><small>videos bani</small>`,9)}
     <div class="stl"><div data-a="go" data-v="vid"><span>📤 Upload hui</span><b class="num" style="color:#4ade80">${DVID(TODAY).length}</b></div><div data-a="go" data-v="vid"><span>⏳ Upload baqi</span><b class="num" style="color:${late?'#f87171':''}">${q.length}${late?` <small>${late} late</small>`:''}</b></div>${(k=>k.t?`<div data-a="go" data-v="vid"><span>🌙 ${dSh(k.d)} ki tayyar</span><b class="num" style="color:${k.n>=k.t?'#4ade80':''}">${k.n}/${k.t}</b></div>`:'')(kSt(L))}<div data-a="go" data-v="att"><span>✅ Kaam poora</span><b class="num">${w.filter(s=>s.r.done).length}/${w.filter(s=>s.i.tgt>0).length}</b></div></div></div></div>
   <div class="qa q5"><button data-a="taskAdd">${I('check')}Task do</button><button data-a="campAdd">${I('pad')}Campaign</button><button data-a="accAdd">${I('phone')}Account</button><button data-a="memAdd">${I('user')}Member</button><button data-a="go" data-v="fb">${I('fb','#4f9dff')}${fbo?fbo+' baqi':'Facebook'}</button></div>
-  ${scriptDash()}${deptHtml()}${ecoHtml()}${lvAsk(humans())}<div class="cols"><div>${sec('Team aaj','<button class="btn sm ghost" data-a="go" data-v="team">Sab dekho ›</button>',S.length?`<div class="list">${S.slice(0,8).map(mCard).join('')}</div>${S.length>8?`<button class="btn" style="width:100%;margin-top:8px" data-a="go" data-v="team">Aur ${S.length-8} member</button>`:''}`:empty('Abhi koi member nahi<br><br><button class="btn pri" data-a="memAdd">＋ Pehla member add karo</button>'))}</div><div>
+  ${lvAsk(humans())}<div class="cols"><div>${sec('Team aaj','<button class="btn sm ghost" data-a="go" data-v="team">Sab dekho ›</button>',S.length?`<div class="list">${S.slice(0,8).map(mCard).join('')}</div>${S.length>8?`<button class="btn" style="width:100%;margin-top:8px" data-a="go" data-v="team">Aur ${S.length-8} member</button>`:''}`:empty('Abhi koi member nahi<br><br><button class="btn pri" data-a="memAdd">＋ Pehla member add karo</button>'))}</div><div>
   ${al.length?sec('Dhyan do',al.length>4?`<span class="chip">${al.length}</span>`:'',alertHtml(al.slice(0,4))):''}
   ${tl.length?sec('Tasks','',taskList(tl.sort((a,b)=>taskDoneView(a,1)-taskDoneView(b,1)).slice(0,6),true)):''}</div></div>`;
 };
@@ -1488,7 +1507,7 @@ const mobOpts=()=>[['','— Bina mobile —'],...mobiles().map(m=>[m.id,'📱 '+
 
 // ── More (admin) ──
 V.more=()=>{const n=isAdm()?sysIssues().length:0,SB={tasks:'Checklist aur report',cards:'Caption aur pics',camp:'Kaunsi campaign kab',att:'Kis ne kitna kiya',acc:'Aap ke accounts',make:'Aaj ki videos',up:'Post karne wali',fb:'Admin ki bheji videos'},IK=PIC;
-  const l=isAdm()?[['go','team','users','Team','Members, kaam, tasks'],['go','ctrl','warn','Masle',n?`<span style="color:#fbbf24">${n} theek karne hain</span>`:'Sab theek'],['go','fb','fb','Facebook',(o=>o.length?`<span style="color:#fbbf24">${o.length} baqi</span>`:'Purani videos kisi ko bhejo')(fbAll().filter(v=>v.st!=='done'))],['go','cards','cards','Cards','Caption aur pics'],['go','sale','cash','Account sale','Bechne wale'],['go','map','map','Business structure','Mind maps'],['go','set','gear','Settings','Payments, PIN, logout']]
+  const l=isAdm()?[['go','vid','vid','Videos','Upload baqi'],['go','camp','pad','Campaigns','Gaming campaigns'],['go','team','users','Team','Members, kaam, tasks'],['go','ctrl','warn','Masle',n?`<span style="color:#fbbf24">${n} theek karne hain</span>`:'Sab theek'],['go','fb','fb','Facebook',(o=>o.length?`<span style="color:#fbbf24">${o.length} baqi</span>`:'Purani videos kisi ko bhejo')(fbAll().filter(v=>v.st!=='done'))],['go','cards','cards','Cards','Caption aur pics'],['go','sale','cash','Account sale','Bechne wale'],['go','map','map','Business structure','Mind maps'],['go','set','gear','Settings','Payments, PIN, logout']]
     :[...navAll().filter(x=>!navItems().some(y=>y[0]===x[0])).map(([k,,t])=>['go',k,IK[k]||'more',TTL[k]&&k!=='att'?TTL[k]:t,SB[k]||'']),...(isAi()?[]:[['leaveAsk','','moon','Chhutti maango','Admin ko request jati hai']]),['go','set','gear','Settings',isAi()?'Logout':'Salary, logout']];
   return `<div class="mgrid">${[...l,['guide','','help','Kaise karna hai?','3 aasan qadam']].map(([a,v,i,t,s])=>`<button class="card" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="sic">${I(i)}</span><div><b>${t}</b><div class="sub">${s}</div></div></button>`).join('')}</div>`;};
 
@@ -2447,7 +2466,7 @@ A.find=()=>{FQ='';closeSheet();pickSheet('Dhoondo','',`<input class="search" id=
 let _fndT=0;document.addEventListener('input',e=>{if(e.target.id==='fnd'){FQ=e.target.value;clearTimeout(_fndT);_fndT=setTimeout(()=>{const r=$('#fndr');if(r)r.innerHTML=fndList();},90);}});
 A.fndGo=d=>{closeSheet();if(d.t==='a'){A.go({v:'acc',k:d.k});AT='day';}else if(d.t==='m')A.memOpen({m:d.k});else if(d.t==='c')A.campOpen({id:d.k});else if(d.t==='v'){const x=accByKey(d.k);if(isAdm()){VT='up';if(x)UA=catOf(x);}A.go({v:isAdm()?'vid':isUp()?'up':'make'});}else A.go({v:d.k});};
 A.memOpen=memOpenA; A.ccF=d=>{CCF=CCF===d.v?'all':d.v;render();};
-A.fold=d=>{FOLD.has(d.v)?FOLD.delete(d.v):FOLD.add(d.v);render();};
+A.fold=d=>{FOLD.has(d.v)?FOLD.delete(d.v):FOLD.add(d.v);render();}; A.aajTab=d=>{AAJT=d.v;render();};
 A.ecoGo=d=>{if(!isAdm()&&!isOpsAgent())return;const pr=d.v;if(pr==='ops'){VIEW='acc';F.acc='mon';render();return;}F.acc=pr==='go'?'tgo':pr==='gaming'?'gaming':'mon';VIEW='acc';render();}; A.accTab=d=>{AT=d.v;render();}; A.mgTab=d=>{MG=d.v;render();};
 A.payOpen2=d=>{if(!isAdm()||isAiM(member(d.m)))return;VIEW='pay';PAYOPEN=d.m;render();scrollTo(0,0);};
 A.go=d=>{const g=['mon','grow','tgo','comp'].includes(d.v);VIEW=g?'acc':d.v;if(g&&d.v!=='comp')F.acc=d.v;if(d.v==='make')MG='now';if(VIEW in OPEN)OPEN[VIEW]=d.k||null;closeSheet();render();scrollTo(0,0);};
