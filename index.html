@@ -757,7 +757,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.11';
+const APP_VER='2027.12';
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1459,7 +1459,7 @@ const safeUrl=u=>{try{const p=new URL(String(u||'').trim());return p.protocol===
 const compUrl=c=>safeUrl(c.url)||(String(c.name||'').replace(/^@/,'').trim()?'https://www.tiktok.com/@'+encodeURIComponent(String(c.name).replace(/^@/,'').trim()):'');
 const canComp=x=>!!x&&(canMng(x)||isHeadOf('up')||(!!ME&&upOf(x)===ME.id));
 // Account ke andar: sirf us account ke competitors
-const compSec=x=>{const cs=comps(x).map(c=>({c})).sort(compRank).map(r=>r.c),can=canComp(x);return sec('🥊 Competitors',can?`<button class="btn sm pri" data-a="compAdd" data-k="${x.key}">＋ Add karo</button>`:`<span class="chip">${cs.length}</span>`,
+const compSec=x=>{const cs=comps(x).map(c=>({c})).sort(compRank).map(r=>r.c),can=canComp(x);return sec('🥊 Competitors',`<div class="row" style="gap:6px">${can?`<button class="btn sm pri" data-a="compAdd" data-k="${x.key}">＋ Add karo</button>`:`<span class="chip">${cs.length}</span>`}${isAdm()&&cs.length?`<button class="btn sm bad" data-a="compClear" data-k="${x.key}">🗑 Saare hatao (${cs.length})</button>`:''}</div>`,
   cs.length?`<div class="grid c2">${cs.map((c,i)=>compCard(x,c,false,i===0&&+c.fol?0:-1)).join('')}</div>`:empty('Abhi koi competitor nahi'));};
 function weekChart(x,k){
   const t=tgtOf(x),wk=DAYS.slice(-7),vals=wk.map(d=>accCount(x,d).post),bvals=wk.map(d=>accCount(x,d).bani),mx=Math.max(t,...vals,...bvals,1)*1.25;
@@ -2351,7 +2351,7 @@ function compForm(x,c,chain){const isNew=!c;c=c||{};
     f:[...(x?[]:[{k:'acc',l:'Kis account ka',t:'select',o:pool.map(y=>[y.key,accTitle(y)])}]),{k:'name',l:'@username ya TikTok link',v:c.name,ph:'@username'},
       {t:'row',f:[{k:'fol',l:'Followers',v:+c.fol?fmt(c.fol):'',ph:'250K'},{k:'freq',l:'Kitna post karta hai',t:'select',o:Object.keys(FREQ).map(q=>[q,FREQ[q][0]]),v:c.freq||'daily'}]},
       {k:'best',l:'🏆 Viral video link',v:c.best,ph:'TikTok link'},{t:'row',f:[{k:'views',l:'Views',v:+c.views?fmt(c.views):'',ph:'1.3M'},{k:'style',l:'Khaas kya hai',t:'select',o:[['hook','🎣 Hook'],['music','🎵 Music'],['text','✍️ Text'],['cuts','✂️ Cuts'],['topic','💡 Topic']],v:c.style||'hook'}]},{k:'note',l:'Note (short)',v:c.note,ph:'Ek line'}],
-    x:isNew?[]:[{l:'Hatao',c:'bad',go:()=>{if(!confirm(c.name+' ko hatana hai?'))return;upd(x.path+'/ops/comp/'+c.id,{removed:true,removedAt:nowMs(),removedBy:ME.id});closeSheet();toast('Hata diya');}}],
+    x:isNew?[]:[{l:'Hatao',c:'bad',go:()=>form({title:'🗑 Competitor hatao',sub:`<b>${esc(c.name)}</b> ko <b>${esc(accTitle(x))}</b> ki list se hatana hai?<br><br>Record delete nahi hoga — soft-remove hai, audit log mein entry jayegi.`,f:[],x:[{l:'Rehne do',go:()=>compForm(x,c)}],save:'Haan, hatao',go:()=>{upd(x.path+'/ops/comp/'+c.id,{removed:true,removedAt:nowMs(),removedBy:ME.role==='member'?ME.id:'admin'});auditLog('competitor-remove',accTitle(x)+' '+c.name);toast('Hata diya');}})}],
     save:chain?'✓ Save, agla':'✓ Save',go:save});}
 // Account par: post ka counter ya (agar uploader alag hai) video submit
 function postCtl(x){const n=postsToday(x.key);
@@ -2564,6 +2564,9 @@ A.compNew=()=>{const x=compSt(ME.id).left[0];if(x)compForm(x,null,1);};
 A.compUse=d=>{navigator.clipboard&&navigator.clipboard.writeText(d.v);toast('✓ Competitor link copy — script mein paste karo');};
 A.compTgtSet=()=>{if(!isAdm())return;form({title:'🥊 Har account ke competitors',sub:'Roz har account par kitne naye. 0 = band.',f:[{k:'t',l:'Roz kitne',t:'num',v:compNeed()}],go:v=>{if(v.t>10){toast('10 tak rakho',1);return false;}put('work/ops/config/compAcc',v.t);toast('✓ Save');}});};
 A.compEdit=d=>{const x=accByKey(d.k);if(!x||!canComp(x))return;const c=comps(x).find(q=>q.id===d.id);if(c)compForm(x,c);};
+// 🗑 Bulk clear competitors — sirf Admin. Confirm app ke andar (browser confirm nahi), soft-remove, audit lazmi.
+A.compClear=d=>{if(!isAdm()){toast('🗑 Saare competitors sirf Admin hata sakta hai',1);return;}const x=accByKey(d.k);if(!x)return;const cs=comps(x);if(!cs.length){toast('Competitor hai hi nahi');return;}
+  form({title:'🗑 Saare competitors hatao',sub:`<b>${esc(accTitle(x))}</b> ke <b>${cs.length}</b> competitors list se hat jayenge.<br><br>Record delete nahi hoga — soft-remove hai, audit log mein entry jayegi. Naye competitors phir se add ho sakte hain.`,f:[],x:[{l:'Rehne do',go:()=>closeSheet()}],save:'Haan, saare hatao',go:()=>{if(!isAdm())return false;const y=accByKey(x.key);if(!y)return false;const now=nowMs(),o={};comps(y).forEach(c=>{o[c.id+'/removed']=true;o[c.id+'/removedAt']=now;o[c.id+'/removedBy']='admin';});const n=Object.keys(o).length/3;if(!n){toast('Competitor hai hi nahi');return;}upd(y.path+'/ops/comp',o);auditLog('competitors-clear',accTitle(y)+' · '+n+' competitors hataye');toast('🗑 '+n+' competitors hata diye — '+accTitle(y));}});};
 A.setTgt=d=>{const x=accByKey(d.k);if(!x||!canTgt(x))return;const v=+d.v;put(x.path+'/ops/target',v);syncTgt(x,v);toast('✓ Roz '+v+' '+uL(x,v));};
 A.tgtCustom=d=>{const x=accByKey(d.k);if(!x||!canTgt(x))return;
   form({title:'🎯 '+esc(accNm(x)),sub:'Is account ka roz ka target aur us ki unit. Khali / 0 = default ('+(x.a.monetized?1:2)+').',
