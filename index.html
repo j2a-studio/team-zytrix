@@ -761,8 +761,8 @@ const OPS=()=>getIn(R,['work','ops'])||{};
 const CFG=()=>OPS().config||{};
 const deptOn=k=>{if(!DEPTS[k])return false;const cfg=getIn(CFG(),['depts',k]);if(cfg!=null)return !!cfg;return !DEPTS[k].st||DEPTS[k].st==='active';};
 // 🔀 Department toggle (Admin Settings): OFF = sab hide (alerts/targets/counts/nav) — data archive, DELETE kabhi nahi. ON = sab wapas.
-const accOff=x=>!!x&&((x.o&&x.o.shop&&!deptOn('shop'))||(x.gaming&&!(x.o&&x.o.shop)&&!(x.o&&x.o.tgo)&&!(x.a&&x.a.monetized)&&!x.grow&&!deptOn('gaming')));
-const catOn=k=>k==='gaming'?deptOn('gaming'):k==='shop'?deptOn('shop'):true;
+const accOff=x=>!!x&&((x.o&&x.o.shop&&!deptOn('shop'))||(x.gaming&&!(x.o&&x.o.shop)&&!(x.o&&x.o.tgo)&&!(x.a&&x.a.monetized)&&!x.grow&&!deptOn('gaming'))||(!(x.o&&x.o.shop)&&!(x.o&&x.o.tgo)&&!(x.a&&x.a.monetized)&&(x.grow||!x.gaming)&&!(x.gaming&&deptOn('gaming'))&&!deptOn('grow')));
+const catOn=k=>deptOn({mon:'crp',grow:'grow',tgo:'tgo',shop:'shop',gaming:'gaming'}[k]||k);
 const PCFG=()=>({...DEF_PAY,...(CFG().pay||{})});
 const DD='d'+TODAY.slice(8);
 const members=()=>MB||(MB=ents(OPS().members).map(([id,m])=>({id,...m})).filter(m=>!m.removed).sort((a,b)=>(a.created||0)-(b.created||0)));
@@ -776,7 +776,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.16';
+const APP_VER='2027.17';
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1349,7 +1349,7 @@ V.acc=()=>{
   const l=all.filter(q?()=>true:fl[F.acc][1]).filter(x=>!q||[x.a.name,x.o.label,adm?x.a.email:'',adm?mobName(x.a.mobile):''].some(s=>String(s||'').toLowerCase().includes(q))).sort((a,b)=>(!!b.o.owner-!!a.o.owner)||accTitle(a).localeCompare(accTitle(b)));
   const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=(a,g)=>`<div class="phones">${a.map(g?gamPhone:accPhone).join('')}</div>`;
   // Qism ke tile: 💰 aur 🚀 = roz ka target · 🎮 = sirf campaigns
-  const sum=a=>[a.reduce((s,x)=>s+accCount(x).capped,0),a.reduce((s,x)=>s+wantTgt(x),0)],T=['mon','grow','tgo','shop','gaming'].map(k=>{const a=all.filter(fl[k][1]),q=k==='gaming'?a.map(campN):0;return [k,a.length,...(q?[q.reduce((s,g)=>s+g.n,0),q.reduce((s,g)=>s+g.t,0)]:sum(a.filter(x=>member(x.o.owner))))];}).filter(r=>r[1]),tiles=T.length>1;
+  const sum=a=>[a.reduce((s,x)=>s+accCount(x).capped,0),a.reduce((s,x)=>s+wantTgt(x),0)],T=['mon','grow','tgo','shop','gaming'].map(k=>{const a=all.filter(fl[k][1]),q=k==='gaming'?a.map(campN):0;return [k,a.length,...(q?[q.reduce((s,g)=>s+g.n,0),q.reduce((s,g)=>s+g.t,0)]:sum(a.filter(x=>member(x.o.owner))))];}).filter(r=>r[1]&&catOn(r[0])),tiles=T.length>1;
 
   return `<div><div class="between"><div class="sub num">${LA.length} accounts</div>${adm?'<button class="btn sm pri" data-a="accAdd">＋ Account</button>':''}</div>
    ${tiles?`<div class="cts n${T.length}">${T.map(([k,a,n2,t2])=>tile(F.acc===k&&!q,`data-a="fAcc" data-v="${k}"`,CAT[k][0]+' '+CAT[k][1],CAT[k][2],a,n2,t2,k==='gaming'&&(adm||!isMk())?'campaign':'aaj bani')).join('')}</div>`:t?`<div class="between" style="margin-top:16px;position:relative"><b class="num" style="font-size:24px">${n}<span style="font-size:14px;color:var(--t3)">/${t} aaj</span></b><span class="sub">${n>=t?'🎉 Poora':t-n+' baqi'}</span></div><div class="bar" style="margin-top:8px;height:8px"><i class="${n>=t?'ok':''}" style="width:${pct(n,t)}%"></i></div>`:''}</div>
@@ -1970,7 +1970,8 @@ function accBaniHtml(x){const all=qualList().filter(v=>v.acc===x.key),sv=all.fil
   const makers=Object.entries(by).sort((a,b)=>b[1]-a[1]),mf=makers.some(([id])=>id===AMF)?AMF:'';
   const l=mf?all.filter(v=>(crOf(v)||v.maker||'')===mf):all;
   const chips=all.length?`<div class="chips" style="margin-bottom:10px"><button data-a="accMaker" data-m="" class="${mf?'':'on'}">Sab · ${all.length}</button>${makers.map(([id,n])=>`<button data-a="accMaker" data-m="${esc(id)}" class="${mf===id?'on':''}">🎬 ${esc(mName(id))} · ${n}</button>`).join('')}</div>`:'';
-  return sec('👁 Aaj bani — yahi dekho',`<span class="chip">${all.length}</span>`,
+  const mvN=isAdm()?bulkPool(x,'queue').length+bulkPool(x,'all').filter(v=>v.dd).length:0;
+  return sec('👁 Aaj bani — yahi dekho',`<div class="row" style="gap:6px"><span class="chip">${all.length}</span>${mvN?`<button class="btn sm" data-a="vidBulkMove" data-k="${x.key}">⇄ Account badlo (${mvN})</button>`:''}</div>`,
    `<div class="sub" style="margin-bottom:8px">🎬 ${vid} video${sv?` · 📝 ${sv} script+voice (video baqi)`:''} · ▶ play yahi chalega</div>${chips}`
    +(l.length?`<div class="grid c2">${l.slice(0,30).map(qualCard).join('')}</div>${l.length>30?`<div class="sub" style="margin-top:8px">Aur ${l.length-30} — maker filter se dekho</div>`:''}`:empty('Aaj abhi koi video nahi bani')));}
 const wkN=x=>accCount(x).baniTgt;   // account par aaj bani (post nahi)
@@ -2863,7 +2864,7 @@ A.unpost=d=>{if(!postsToday(d.k))return;const x=accByKey(d.k);if(!x||mkOnly(x))r
 A.accStats=d=>{const x=accByKey(d.k);if(!x||!isAdm())return;form({title:'📊 '+esc(accNm(x)),
   f:[{t:'row',f:[{k:'followers',l:'Followers',t:'num',v:x.a.followers||0},{k:'views30',l:'Views (pichle 30 din)',t:'num',v:x.a.views30||0}]}],save:'Update',
   go:v=>{upd(x.path,{followers:v.followers,views30:v.views30,viewsAt:TODAY});const c=crit({...x.a,...v});toast(c.ready?'🎉 Criteria poora! Apply karo':'✓ Update ho gaya · '+c.p+'%');}});};
-A.accAdd=d=>{const sv=catOn(d&&d.v)?d.v:'grow';if(!isAdm())return;
+A.accAdd=d=>{const sv=catOn(d&&d.v)?d.v:(Object.keys(CAT).find(catOn)||'grow');if(!isAdm())return;
   if(!ttLoaded){toast('Accounts load ho rahe hain, 2 second baad try karo',1);return;}
   form({title:'＋ Naya account',f:[{k:'name',l:'TikTok username',ph:'@username'},{t:'row',f:[{k:'cat',l:'🌐 Program (manager ke paas khud jayega)',t:'select',o:Object.keys(CAT).filter(catOn).map(k=>[k,CAT[k][0]+' '+CAT[k][1]]),v:sv},{k:'owner',l:'🎬 Creator',t:'select',o:memOpts(true)}]},
     {t:'more',f:[{k:'label',l:'Naam (jo team ko dikhe)',ph:'e.g. Self Care Lab'},{k:'email',l:'Gmail',t:'email'},{t:'row',f:[{k:'reg',l:'Region',t:'select',o:[['uk',REG.uk],['usa',REG.usa]]},{k:'mobile',l:'📱 Mobile',t:'select',o:mobOpts()}]},{t:'row',f:[{k:'followers',l:'Followers',t:'num'},{k:'views30',l:'Views (30 din)',t:'num'}]}]}],save:'Add karo',
@@ -3102,7 +3103,43 @@ A.creditFix=d=>{if(!advOn()){toast('🔧 Ye sirf Admin Advanced mein hai — Set
       if(ncr){memInc(ncr,1);if(!q.sep)mkInc(ncr,q.acc,q.cday,1);}
       n++;});
     auditLog('credit-fix',(x?accTitle(x):v.acc)+' · '+mName(old)+' → '+mName(f.maker)+' · '+n+' entries'+(f.why?' · '+f.why:''));
-    toast('✓ '+n+' entries ka credit '+mName(f.maker)+' ko gaya');}});}; A.qFilter=d=>{QF=d.v;render();}; A.qDept=d=>{QDEPT=QDEPT===d.v?'':d.v;render();}; A.qAcc=d=>{QACC=d.v;render();}; A.qMk=d=>{QMK=d.v;render();}; A.qClear=()=>{QDEPT=QACC=QMK='';QF='all';render();}; A.accMaker=d=>{AMF=AMF===d.m?'':d.m;render();}; A.qPlay=d=>{const k=d.v+':'+d.id;QPLAY.has(k)?QPLAY.delete(k):QPLAY.add(k);render();};
+    toast('✓ '+n+' entries ka credit '+mName(f.maker)+' ko gaya');}});}; // ⇄ Bulk account move — sirf Admin. Ek account ki videos doosre account par; maker credit waisa hi,
+// GO location naam se destination mein jurti/banti hai, counters saath, audit lazmi. SV/campaign nahi jati.
+const bulkPool=(x,scope)=>{const seen=new Set(),all=[...OVID(),...DAYS.flatMap(d=>DVID(d))].filter(v=>v.acc===x.key&&!v.camp&&!isSV(v)&&v.st!=='back'&&!seen.has(v.id)&&(seen.add(v.id),1));
+  return scope==='queue'?all.filter(v=>!v.dd):scope==='all'?all.filter(v=>v.cday===TODAY):all.filter(v=>!v.dd&&v.cday===TODAY);};
+A.vidBulkMove=d=>{if(!isAdm()){toast('⇄ Videos sirf Admin doosre account par bhej sakta hai',1);return;}const x=accByKey(d.k);if(!x)return;
+  const nT=bulkPool(x,'today').length,nQ=bulkPool(x,'queue').length,nA=bulkPool(x,'all').length;
+  if(!nQ&&!nA){toast('Bhejne ke liye koi video nahi');return;}
+  const dests=accounts().filter(y=>y.key!==x.key&&y.sale!=='sold').sort((a,b)=>(liveAcc(b)-liveAcc(a))||((catOf(b)===catOf(x))-(catOf(a)===catOf(x)))||accTitle(a).localeCompare(accTitle(b)));
+  if(!dests.length){toast('Doosra account hi nahi');return;}
+  form({title:'⇄ Videos dusre account mein bhejo',sub:`<b>${esc(accTitle(x))}</b> ki videos chune hue account par chali jayengi.<br><br>🎬 Maker ka credit waisa hi rahega · 📍 GO location naam se wahan jur jayegi · 🧾 Audit log mein entry jayegi.<br>Script+Voice aur campaign videos nahi jayengi.`,
+   f:[{k:'dest',l:'📱 Kis account par bhejni hain',t:'select',o:dests.map(y=>[y.key,CAT[catOf(y)][0]+' '+accTitle(y)+(liveAcc(y)?'':' · ⏸ band')])},
+      {k:'scope',l:'🎬 Kaun si videos',t:'select',o:[['today',`Aaj bani, post baqi (${nT})`],['queue',`Saari upload baqi (${nQ})`],['all',`Aaj bani saari, post hui bhi (${nA})`]],v:'today'},
+      {k:'why',l:'Wajah (audit mein jayegi)'}],save:'⇄ Transfer karo',
+   go:f=>{if(!isAdm())return false;const src=accByKey(x.key),dst=accByKey(f.dest);
+    if(!src||!dst||dst.key===src.key){toast('Doosra account chuno',1);return false;}
+    const pool=bulkPool(src,f.scope);if(!pool.length){toast('Is qisam ki koi video nahi');return false;}
+    const have=new Set([...OVID(),...DAYS.flatMap(q=>DVID(q))].filter(v=>v.acc===dst.key&&v.link).map(v=>linkKey(v.link)));
+    const locMap={};let n=0,skip=0;
+    pool.forEach(v=>{const lk=v.link?linkKey(v.link):'';if(lk&&have.has(lk)){skip++;return;}if(lk)have.add(lk);
+      let loc=null,ln=v.ln||null,la=v.la||null,ll=v.ll||null;
+      if(isGo(dst)&&ln){const k=locKey(ln);
+        if(!(k in locMap)){const ex=locs(accByKey(dst.key)).find(l=>locKey(l.n)===k);
+          if(ex&&!ex.bad)locMap[k]=ex.id;else if(ex)locMap[k]=null;
+          else{const id=uid('l'),q={n:ln,created:nowMs(),by:'admin',vs:{}};if(la)q.ar=la;if(ll)q.l=ll;put(dst.path+'/ops/loc/'+id,q);locMap[k]=id;}}
+        loc=locMap[k];if(loc)locPut(dst.path+'/ops/loc/'+loc,(accByKey(dst.key).o.loc||{})[loc],v.id,v.cday||TODAY);}
+      if(!isGo(dst)){ln=la=ll=null;}
+      locDrop(v);
+      upd(v.dd?'work/ops/vids/done/'+v.dd+'/'+v.id:'work/ops/vids/open/'+v.id,
+        {acc:dst.key,upl:isSplit(dst)?upOf(dst):null,loc,ln,la,ll,mvFrom:src.key,mvAt:nowMs(),mvBy:'admin'});
+      if(v.cr&&!v.sep){mkInc(v.cr,src.key,v.cday,-1);mkInc(v.cr,dst.key,v.cday,1);}
+      if(v.dd){inc('work/ops/posts/'+v.dd+'/'+src.key,-1);inc('work/ops/posts/'+v.dd+'/'+dst.key,1);}
+      n++;});
+    if(!n){toast('Sab videos pehle se us account par hain',1);return false;}
+    auditLog('videos-account-move',accTitle(src)+' → '+accTitle(dst)+' · '+n+' entries · '+f.scope+(skip?' · '+skip+' duplicate chhori':'')+(f.why?' · '+f.why:''));
+    OPEN.acc=dst.key;AT='day';render();
+    toast('⇄ '+n+' videos '+accTitle(dst)+' par chali gayin'+(skip?' · '+skip+' duplicate chhori':''));}});};
+A.qFilter=d=>{QF=d.v;render();}; A.qDept=d=>{QDEPT=QDEPT===d.v?'':d.v;render();}; A.qAcc=d=>{QACC=d.v;render();}; A.qMk=d=>{QMK=d.v;render();}; A.qClear=()=>{QDEPT=QACC=QMK='';QF='all';render();}; A.accMaker=d=>{AMF=AMF===d.m?'':d.m;render();}; A.qPlay=d=>{const k=d.v+':'+d.id;QPLAY.has(k)?QPLAY.delete(k):QPLAY.add(k);render();};
 A.upTab=d=>{UT=d.v;render();}; A.upPh=d=>{UPH=UPH===d.v?'':d.v;try{localStorage.setItem(LS_PH,UPH);}catch(e){}render();}; A.upAcc=d=>{UA=d.v;render();}; A.vidTab=d=>{VT=d.v;render();};
 const memInc=(w,n)=>{inc('work/ops/pd/'+TODAY+'/'+w,n);inc('work/ops/pm/'+YM+'/'+w,n);mdInc(w,n);};
 const vidOf=id=>OVID().find(v=>v.id===id);
