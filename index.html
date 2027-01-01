@@ -838,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.32' /* dr lina cutoff v2027.32 */ /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.33' /* soc pocket fix v2027.33 */ /* dr lina cutoff v2027.32 */ /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -869,10 +869,12 @@ const SOC_PLAT={fb:['📘','Facebook'],ig:['📸','Instagram'],yt:['▶️','You
 const socPlats=x=>!x?[]:catOf(x)==='shop'?['fb','ig']:catOf(x)==='mon'?['fb','ig','yt']:[];
 // v2027.31 queue scope: Sara (Shop) sirf aaj ki current-niche; SelfCare ALL videos ever; baqi monetized open+14 din.
 // v2027.32: Dr Lina sirf nayi videos (2027-01-01 se bani) — purani Pocket Tales wali Uploader AI queue se bahar, data delete nahi.
-const isSelfCare=x=>!!x&&/self\s*care/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
 const isDrLina=x=>!!x&&/(doctor\s*lina|dr\.?\s*lina|porvia\.skin|pocket\s*tales)/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
+const isSelfCare=x=>!!x&&!isDrLina(x)&&/self\s*care/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
 const SOC_DRLINA_FROM='2027-01-01';
-const socBaniDay=v=>String(v.cday||v.day||(v.created?ymd(pkD(+v.created)):''));
+// bani date sirf cday/created (day/dd upload din hai, purani video nayi nahi banti); dono hon to purani wali
+const socBaniDay=v=>{const ds=[v.cday,v.created?ymd(pkD(+v.created)):''].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''))).sort();return ds[0]||'';};
+const socPocketVid=v=>/(pocket\s*tales|porvia|doctor\s*lina|dr\.?\s*lina)/i.test(String(v.title||'')+' '+String(v.name||'')+' '+String(v.cap||'')+' '+String(v.note||''));
 const socAllDays=()=>[...new Set([...DAYS,...Object.keys(getIn(OPS(),['vids','done'])||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))])].sort();
 const socNiche=v=>{const p=v&&v.prod?prodOf(v.prod):null;return p?String(p.niche||'').trim().toLowerCase():'';};
 const socShopNiche=x=>{const pool=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x.key&&v.cday===TODAY&&!isSV(v)&&v.st!=='back'&&socNiche(v));
@@ -880,9 +882,9 @@ const socShopNiche=x=>{const pool=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x
  const best=Object.values(by).sort((a,b)=>b.n-a.n||b.at-a.at)[0];if(best)return Object.keys(by).find(k=>by[k]===best);
  const ps=prodsOf(x).filter(p=>p.created&&ymd(pkD(+p.created))===TODAY&&String(p.niche||'').trim()).sort((a,b)=>(+b.created||0)-(+a.created||0));
  return ps.length?String(ps[0].niche).trim().toLowerCase():'';};
-const socInScope=(v,x)=>catOf(x)==='shop'?(v.cday===TODAY&&!!socNiche(v)&&socNiche(v)===socShopNiche(x)):isSelfCare(x)?true:isDrLina(x)?(socBaniDay(v)>=SOC_DRLINA_FROM):(!v.dd||DAYS.includes(v.dd));
+const socInScope=(v,x)=>isDrLina(x)?(socBaniDay(v)>=SOC_DRLINA_FROM):socPocketVid(v)?false:catOf(x)==='shop'?(v.cday===TODAY&&!!socNiche(v)&&socNiche(v)===socShopNiche(x)):isSelfCare(x)?true:(!v.dd||DAYS.includes(v.dd));
 const SOC_FB_SRC=1; // Facebook section wali videos ab Uploader AI queue mein (SelfCare)
-const socFbVids=()=>{const sc=accounts().find(x=>liveAcc(x)&&isSelfCare(x));if(!sc)return[];return fbAll().map(v=>({...v,id:'fb:'+v.id,fbId:v.id,fbSrc:1,acc:sc.key,title:fbNm(v),created:+v.at||+v.created||0}));};
+const socFbVids=()=>{const sc=accounts().find(x=>liveAcc(x)&&isSelfCare(x));if(!sc)return[];return fbAll().filter(v=>!socPocketVid(v)).map(v=>({...v,id:'fb:'+v.id,fbId:v.id,fbSrc:1,acc:sc.key,title:fbNm(v),created:+v.at||+v.created||0}));};
 const socVids=()=>{const seen={},links={},all=[];[...OVID(),...socAllDays().flatMap(d=>DVID(d))].forEach(v=>{if(seen[v.id]||vidOff(v)||isSV(v)||v.st==='back'||(!v.dd&&vidBroken(v)))return;const x=accByKey(v.acc);if(!x||!liveAcc(x)||!socPlats(x).length||!socInScope(v,x))return;seen[v.id]=1;const lk=driveId(v.link)||String(v.link||'');if(lk)links[lk]=1;all.push(v);});
  socFbVids().forEach(v=>{const lk=driveId(v.link)||String(v.link||'');if(seen[v.id]||(lk&&links[lk]))return;seen[v.id]=1;if(lk)links[lk]=1;all.push(v);});
  return all.sort((a,b)=>(+b.created||0)-(+a.created||0));};
