@@ -838,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.29' /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.30' /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1447,11 +1447,12 @@ const products=()=>ents(getIn(OPS(),['products'])).map(([id,p])=>({id,...p})).fi
 const prodsOf=x=>x?products().filter(p=>p.acc===x.key):[];
 const prodOf=id=>products().find(p=>p.id===id)||null;
 const prodToday=p=>[...OVID(),...DVID(TODAY)].filter(v=>v.prod===p.id&&v.cday===TODAY&&!isSV(v)&&v.st!=='back').length;
-const canProd=x=>!!x&&(isAdm()||x.o.owner===ME.id||isMakerOf(x,ME.id));
+const canProd=x=>!!x&&!!ME&&(isAdm()||inTeam(x)||canProg(x)||isAi()||isHeadOf('shop')||isHeadOf('up')||myDepts().includes('shop'));
 function prodHtml(x){if(!x||catOf(x)!=='shop'||!deptOn('shop'))return '';const L=prodsOf(x),can=canProd(x);
   const card=p=>{const n=prodToday(p),t=+p.per||3,ok=n>=t;return `<div class="card" ${can?`data-a="prodEdit" data-id="${esc(p.id)}" style="cursor:pointer"`:''}><div class="between" style="gap:10px"><div style="min-width:0"><b>🛍️ ${esc(p.name)}</b>${p.niche?`<div class="sub">🎯 ${esc(p.niche)}</div>`:''}</div><b class="num" style="color:${ok?'#4ade80':''}">${n}/${t}</b></div><div class="bar" style="margin-top:10px"><i class="${ok?'ok':''}" style="width:${pct(n,t)}%"></i></div><div class="sub" style="margin-top:6px">${ok?'🎉 Aaj ki poori':(t-n)+' video aur banani hai'}${safeUrl(p.link)?` · <a href="${esc(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Product ↗</a>`:''}${safeUrl(p.comp)?` · <a href="${esc(safeUrl(p.comp))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Competitor ↗</a>`:''}</div></div>`;};
-  return sec('🛍️ Products',can?`<button class="btn sm pri" data-a="prodAdd" data-k="${x.key}">＋ Product</button>`:`<span class="chip">${L.length}</span>`,
-    L.length?`<div class="list">${L.map(card).join('')}</div>`:empty(can?'＋ Product dabao — niche likho, roz 3 videos khud ginni jayengi':'Abhi koi product nahi'));}
+  const addBtn=can?`<button class="btn pri" data-a="prodAdd" data-k="${x.key}" style="width:100%;min-height:52px;font-size:16px;font-weight:800;margin-bottom:12px">＋ Product add karo</button>`:'';
+  return sec('🛍️ Products',can?`<button class="btn pri" data-a="prodAdd" data-k="${x.key}" style="min-height:44px;font-size:15px;font-weight:800">＋ Product</button>`:`<span class="chip">${L.length}</span>`,
+    addBtn+(L.length?`<div class="list">${L.map(card).join('')}</div>`:empty(can?'Upar ＋ Product add karo dabao — niche likho, roz 3 videos khud ginni jayengi':'Abhi koi product nahi')));}
 function accDay(x){
   const adm=isAdm(),C=CAT[catOf(x)],t=wantTgt(x),ac=accCount(x),n=ac.bani,ok=t>0&&ac.capped>=t,sp=isSplit(x),q=ac.queue,b=baseTgt(x),cs=campaigns().filter(c=>campAct(c)&&c.acc===x.key);
   const mk=mkOnly(x),up=!adm&&sp&&upOf(x)===ME.id,need=compNeed(),k=compT(x),yd=accCount(x,YDAY0);
