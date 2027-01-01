@@ -825,7 +825,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.26' /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.27' /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -2659,6 +2659,9 @@ V.set=()=>{const P=PCFG(),adm=isAdm(),row=(ic,t,s,b,a)=>`<div class="card betwee
   return `<div class="list">
   ${isAi()?'':row('💰','Payments',adm?'Sab ki salary':'Meri salary','',`data-a="go" data-v="${adm?'pay':'mypay'}" style="cursor:pointer"`)}
   ${adm?row('✍️','Cards','Caption aur pics','',`data-a="go" data-v="cards" style="cursor:pointer"`):''}
+  ${adm?row('⚠️','Masle',(n=>n?n+' theek karne hain':'Sab theek')(sysIssues().length),'',`data-a="go" data-v="ctrl" style="cursor:pointer"`):''}
+  ${adm?row('💸','Account sale','Bechne wale','',`data-a="go" data-v="sale" style="cursor:pointer"`):''}
+  ${adm?row('🧠','Business structure','Mind maps','',`data-a="go" data-v="map" style="cursor:pointer"`):''}
   ${adm?row('🏢','Office haazri',(o=>o?(o[1].f>TODAY?'Kal se chalu':'✓ Chalu'):'Band')(attOpen()),'',ta('office'))+row('📏','Salary ke rules','Kaam aur waqt ke hisaab se','',ta('payRules'))+row('🔐','Admin PIN','','',ta('adminPin')):''}
   ${adm||isAi()?'':row('🌙','Chhutti maango','','',ta('leaveAsk'))}
   ${isApp()?'':row('📲','App install karo','Phone par asli app ki tarah','',ta('appInst'))}
