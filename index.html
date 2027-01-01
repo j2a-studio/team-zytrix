@@ -838,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.31' /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.32' /* dr lina cutoff v2027.32 */ /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -868,7 +868,11 @@ const isUploaderAI=m=>{m=m||(ME&&member(ME.id));return !!(m&&m.ai&&String(m.name
 const SOC_PLAT={fb:['📘','Facebook'],ig:['📸','Instagram'],yt:['▶️','YouTube']};
 const socPlats=x=>!x?[]:catOf(x)==='shop'?['fb','ig']:catOf(x)==='mon'?['fb','ig','yt']:[];
 // v2027.31 queue scope: Sara (Shop) sirf aaj ki current-niche; SelfCare ALL videos ever; baqi monetized open+14 din.
+// v2027.32: Dr Lina sirf nayi videos (2027-01-01 se bani) — purani Pocket Tales wali Uploader AI queue se bahar, data delete nahi.
 const isSelfCare=x=>!!x&&/self\s*care/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
+const isDrLina=x=>!!x&&/(doctor\s*lina|dr\.?\s*lina|porvia\.skin|pocket\s*tales)/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
+const SOC_DRLINA_FROM='2027-01-01';
+const socBaniDay=v=>String(v.cday||v.day||(v.created?ymd(pkD(+v.created)):''));
 const socAllDays=()=>[...new Set([...DAYS,...Object.keys(getIn(OPS(),['vids','done'])||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))])].sort();
 const socNiche=v=>{const p=v&&v.prod?prodOf(v.prod):null;return p?String(p.niche||'').trim().toLowerCase():'';};
 const socShopNiche=x=>{const pool=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x.key&&v.cday===TODAY&&!isSV(v)&&v.st!=='back'&&socNiche(v));
@@ -876,12 +880,16 @@ const socShopNiche=x=>{const pool=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x
  const best=Object.values(by).sort((a,b)=>b.n-a.n||b.at-a.at)[0];if(best)return Object.keys(by).find(k=>by[k]===best);
  const ps=prodsOf(x).filter(p=>p.created&&ymd(pkD(+p.created))===TODAY&&String(p.niche||'').trim()).sort((a,b)=>(+b.created||0)-(+a.created||0));
  return ps.length?String(ps[0].niche).trim().toLowerCase():'';};
-const socInScope=(v,x)=>catOf(x)==='shop'?(v.cday===TODAY&&!!socNiche(v)&&socNiche(v)===socShopNiche(x)):isSelfCare(x)?true:(!v.dd||DAYS.includes(v.dd));
-const socVids=()=>{const seen={},all=[];[...OVID(),...socAllDays().flatMap(d=>DVID(d))].forEach(v=>{if(seen[v.id]||vidOff(v)||isSV(v)||v.st==='back'||(!v.dd&&vidBroken(v)))return;const x=accByKey(v.acc);if(!x||!liveAcc(x)||!socPlats(x).length||!socInScope(v,x))return;seen[v.id]=1;all.push(v);});return all.sort((a,b)=>(+b.created||0)-(+a.created||0));};
-const socDone=(v,pl)=>!!(v.soc&&v.soc[pl]&&v.soc[pl].done);
+const socInScope=(v,x)=>catOf(x)==='shop'?(v.cday===TODAY&&!!socNiche(v)&&socNiche(v)===socShopNiche(x)):isSelfCare(x)?true:isDrLina(x)?(socBaniDay(v)>=SOC_DRLINA_FROM):(!v.dd||DAYS.includes(v.dd));
+const SOC_FB_SRC=1; // Facebook section wali videos ab Uploader AI queue mein (SelfCare)
+const socFbVids=()=>{const sc=accounts().find(x=>liveAcc(x)&&isSelfCare(x));if(!sc)return[];return fbAll().map(v=>({...v,id:'fb:'+v.id,fbId:v.id,fbSrc:1,acc:sc.key,title:fbNm(v),created:+v.at||+v.created||0}));};
+const socVids=()=>{const seen={},links={},all=[];[...OVID(),...socAllDays().flatMap(d=>DVID(d))].forEach(v=>{if(seen[v.id]||vidOff(v)||isSV(v)||v.st==='back'||(!v.dd&&vidBroken(v)))return;const x=accByKey(v.acc);if(!x||!liveAcc(x)||!socPlats(x).length||!socInScope(v,x))return;seen[v.id]=1;const lk=driveId(v.link)||String(v.link||'');if(lk)links[lk]=1;all.push(v);});
+ socFbVids().forEach(v=>{const lk=driveId(v.link)||String(v.link||'');if(seen[v.id]||(lk&&links[lk]))return;seen[v.id]=1;if(lk)links[lk]=1;all.push(v);});
+ return all.sort((a,b)=>(+b.created||0)-(+a.created||0));};
+const socDone=(v,pl)=>!!((v.soc&&v.soc[pl]&&v.soc[pl].done)||(v.fbSrc&&pl==='fb'&&v.st==='done'));
 const socLeft=v=>socPlats(accByKey(v.acc)).filter(pl=>!socDone(v,pl));
 const socQueue=()=>socVids().filter(v=>socLeft(v).length);
-const socFind=id=>socVids().find(v=>v.id===id)||[...OVID(),...socAllDays().flatMap(d=>DVID(d))].find(v=>v.id===id);
+const socFind=id=>socVids().find(v=>v.id===id)||[...OVID(),...socAllDays().flatMap(d=>DVID(d))].find(v=>v.id===id)||socFbVids().find(v=>v.id===id);
 
 const myProg=()=>isAdm()?'':progOfM(member(ME.id));
 const isProgMgr=()=>!!myProg()&&myProg()!=='ops';
@@ -1115,7 +1123,7 @@ window.addEventListener('popstate',e=>{HD=+(e.state&&e.state.g)||0;if(!ME)return
 // App install
 let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;draw();});window.addEventListener('appinstalled',()=>{INST=null;draw();});
 const isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
-const MORE=['aaj','soc','fb','sale','map','set','more','pay','team','att','ctrl','cards','vid','camp'],MINE=['more','set','mypay','fb','soc'];
+const MORE=['aaj','soc','sale','map','set','more','pay','team','att','ctrl','cards','vid','camp'],MINE=['more','set','mypay','soc'];
 // Neeche zyada se zyada 5 button: 4 kaam ke + More. Jo na aayein wo More ke andar.
 const navItems=()=>{const a=navAll();return a.length<6&&!a.some(x=>x[0]==='cards'||x[0]==='tasks')?a:[...a.filter(x=>!['cards','more'].includes(x[0])&&(x[0]!=='tasks'||!isUp()&&!isMk())).slice(0,4),['more','☰','More']];};
 let _navK='',_navV=null;function navAll(){const k=(ME?ME.id:'')+'|'+(OPEN.acc||'')+'|'+_dataVer+'|'+Math.floor(nowMs()/60000);if(k===_navK)return _navV;_navK=k;return _navV=navAllRaw();}
@@ -1127,7 +1135,6 @@ function navAllRaw(){
   const d=myDepts(),hd=(member(ME.id)||{}).head,it=[['home','🏠','Home']];
   if(isUp()){const n=upVids(isHeadOf('up')?null:ME.id).filter(v=>v.day<=TODAY).length;it.push(['up','📤','Upload'+(n?`<span class="bdg">${n}</span>`:'')]);}
   if(isMk()){const n=backVids(ME.id).length;it.push(['make','🎬','Banao'+(n?`<span class="bdg">${n}</span>`:'')]);}
-  {const f=fbMy(ME.id),n=f.open.length;it.push(['fb','','Facebook'+(n?`<span class="bdg">${n}</span>`:'')]);}   // Facebook hamesha dikhe
   if(isUp()||isMk()||hd||d.includes('grow')||d.includes('crp')||d.includes('tgo')||OPEN.acc)it.push(['acc','📱','Accounts']);
   if(deptOn('gaming')&&(d.includes('gaming')||hd==='gaming'))it.push(['camp','🎮','Campaigns']);
   if(hd)it.push(['att','👥','Meri team']);
@@ -1168,9 +1175,6 @@ function alertsRaw(forId){
   {const rm=binL().filter(v=>binTd(v)&&v.rmBy!==(forId||'admin')&&(!forId||(x=>!!x&&upOf(x)===forId)(accByKey(v.acc))));
     if(forId)rm.slice(0,2).forEach(v=>out.push({c:'r',i:'🗑',t:v.wp?'Ye video TikTok se delete karo':'Ye video hata di gayi, post na karo',s:`${esc(accTitle(accByKey(v.acc)))} · ${esc(v.title||String(v.cap||'').slice(0,50))} · ${esc(v.rmWhy||'')}`,a:''}));
     else if(rm.length)out.push({c:'',i:'🗑',t:`${esc([...new Set(rm.map(v=>mName(v.rmBy)))].join(', '))} ne ${rm.length} video hatayi`,s:esc(rm[0].rmWhy||''),a:'data-a="binGo"'});}
-  if(!forId){const bk=fbAll().filter(v=>v.st==='back'),rm=fbBin().filter(v=>binTd(v)&&v.rmBy!=='admin');
-    if(bk.length)out.push({c:'r',i:'↩',t:`Facebook: ${bk.length} video mein masla`,s:esc(mName(bk[0].to)+': '+(bk[0].why||'')),a:'data-a="go" data-v="fb"'});
-    if(rm.length)out.push({c:'',i:'🗑',t:`Facebook: ${rm.length} video hatayi gayi`,s:esc(mName(rm[0].rmBy)+': '+(rm[0].rmWhy||'')),a:'data-a="go" data-v="fb"'});}
   campaigns().filter(c=>campAct(c)&&mine(c.owner)).forEach(c=>{const s=campState(c);if(s.lvl>=2)out.push({d:isMk()||isUp(),c:'r',i:'⏰',t:`${esc(c.name)} — ${s.t}`,s:`${+c.posted||0}/${+c.req||0} videos · ${esc(mName(c.owner))}`,a:!isAdm()&&isMk()?`data-a="go" data-v="make" data-k="gaming"`:!isAdm()&&isUp()?`data-a="upCamp"`:`data-a="go" data-v="camp"`});});
   {const ne=campaigns().filter(c=>needEarn(c)&&mine(c.owner));if(ne.length)out.push({c:ne.some(earnLate)?'r':'g',i:'💵',t:`${ne.length} campaign ki earning baqi${ne.some(earnLate)?' — deadline guzar gayi, Manager/Admin ko escalation':''}`,s:ne.slice(0,3).map(c=>esc(c.name)+' · deadline '+dayFull(earnDue(c))).join(' · '),a:`data-a="campTab" data-v="earn"`});}
   {const br=OVID().filter(v=>!vidOff(v)&&!isSV(v)&&v.st!=='back'&&vidBroken(v)&&mine(crOf(v)));if(br.length)out.push({c:'r',i:'⚠️',t:`${br.length} video ka link masla — upload queue se alag hai`,s:br.slice(0,3).map(v=>esc(accTitle(accByKey(v.acc)))+': '+esc(vidBroken(v))).join(' · '),a:`data-a="go" data-v="${isAdm()?'vid':'make'}"`});}
@@ -1232,7 +1236,6 @@ V.home=()=>{
   const btn=(v,ic,tt,ss,c)=>`<button data-a="go" data-v="${v}" style="--bc:${c}"><span class="bi">${ic}</span><b>${tt}</b><span class="bs">${ss}</span></button>`;
   return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>${hello()}</h2></div>
   <div class="big4">${btn('aaj','📅','Aaj',`🎬 Bani ${C.bani}/${C.t}${late?` · ${late} late`:''}`,'#7c6cff')}${btn('team','👥','Team',members().length+' members','#38bdf8')}${btn('acc','📱','Accounts',accounts().filter(liveAcc).length+' accounts','#22c55e')}${btn('set','⚙️','Settings','Payments · PIN','#f59e0b')}</div>
-  <button class="btn pri sec" style="width:100%;height:56px;font-size:16px" data-a="go" data-v="fb">📘 Facebook videos${(n=>n?` · ${n} baqi`:'')(fbAll().filter(v=>v.st!=='done').length)} ›</button>
   <button class="btn sec" style="width:100%;height:56px;font-size:16px" data-a="go" data-v="soc">📲 Social upload · Uploader AI${(n=>n?` · ${n} baqi`:'')(socQueue().length)} ›</button>`;
 };
 let AAJT='kaam',HISTD=addD(TODAY,-1);
@@ -1383,7 +1386,6 @@ function dayWorkL(){if(!ME||isAdm())return [];const v=vc(),id=ME.id;v.dw=v.dw||{
     if(due.length+dn)l.push({ic:'📤',b:'Upload karo',u:1,s:`🎬 Bani ${memCount(id).bani} · 📤 Post ${dn} · ⏳ Upload baqi ${due.length}${lt?` · <span style="color:#f87171">${lt} late</span>`:''}`,n:dn,t:dn+due.length,v:'up',c:'#38bdf8'});
     {const ls=locSt(id);if(ls.t)l.push({ic:'📍',b:'Locations daalo',s:nm(ls.left.map(x=>accTitle(x)+' '+locT(x)+'/'+locNeed(x))),n:ls.n,t:ls.t,a:ls.left.length?'locNew':'',v:'tgo',c:CAT.tgo[2]});}
     if(cs.t)l.push({ic:'🥊',b:'Competitors',s:nm(cs.left.map(accTitle)),n:cs.n,t:cs.t,a:cs.left.length?'compNew':'',v:'comp',c:'#f59e0b'});}
-  {const f=fbMy(id),o=f.open.length;if(o+f.dn.length)l.push({ic:I('fb'),b:'Facebook',s:nm(f.open.map(fbNm)),n:f.dn.length,t:o+f.dn.length,v:'fb',c:'#4f9dff'});}
   return v.dw[id]=l;}
 // Jo account task Banao / Upload mein pehle se hai, dobara nahi dikhta
 const extraT=()=>tasks().filter(t=>{const x=tLinked(t)&&accByKey(t.acc);return tFor(t,ME.id)&&tLive(t)&&!(x&&(x.o.owner===ME.id||upOf(x)===ME.id));});
@@ -1696,7 +1698,7 @@ const mobOpts=()=>[['','— Bina mobile —'],...mobiles().map(m=>[m.id,'📱 '+
 
 // ── More (admin) ──
 V.more=()=>{const n=isAdm()?sysIssues().length:0,SB={tasks:'Checklist aur report',cards:'Caption aur pics',camp:'Kaunsi campaign kab',att:'Kis ne kitna kiya',acc:'Aap ke accounts',make:'Aaj ki videos',up:'Post karne wali',fb:'Admin ki bheji videos'},IK=PIC;
-  const l=isAdm()?[['go','vid','vid','Videos','Upload baqi'],['go','soc','up','Social upload','Uploader AI · Facebook/Instagram/YouTube'],...(deptOn('gaming')?[['go','camp','pad','Campaigns','Gaming campaigns']]:[]),['go','team','users','Team','Members, kaam, tasks'],['go','ctrl','warn','Masle',n?`<span style="color:#fbbf24">${n} theek karne hain</span>`:'Sab theek'],['go','fb','fb','Facebook',(o=>o.length?`<span style="color:#fbbf24">${o.length} baqi</span>`:'Purani videos kisi ko bhejo')(fbAll().filter(v=>v.st!=='done'))],['go','cards','cards','Cards','Caption aur pics'],['go','sale','cash','Account sale','Bechne wale'],['go','map','map','Business structure','Mind maps'],['go','set','gear','Settings','Payments, PIN, logout']]
+  const l=isAdm()?[['go','vid','vid','Videos','Upload baqi'],['go','soc','up','Social upload','Uploader AI · Facebook/Instagram/YouTube'],...(deptOn('gaming')?[['go','camp','pad','Campaigns','Gaming campaigns']]:[]),['go','team','users','Team','Members, kaam, tasks'],['go','ctrl','warn','Masle',n?`<span style="color:#fbbf24">${n} theek karne hain</span>`:'Sab theek'],['go','cards','cards','Cards','Caption aur pics'],['go','sale','cash','Account sale','Bechne wale'],['go','map','map','Business structure','Mind maps'],['go','set','gear','Settings','Payments, PIN, logout']]
     :[...navAll().filter(x=>!navItems().some(y=>y[0]===x[0])).map(([k,,t])=>['go',k,IK[k]||'more',TTL[k]&&k!=='att'?TTL[k]:t,SB[k]||'']),...(isAi()?[]:[['leaveAsk','','moon','Chhutti maango','Admin ko request jati hai']]),myProg()&&!isOpsAgent()?['logout','','moon','Logout','']:['go','set','gear','Settings',isAi()?'Logout':'Salary, logout']];
   return `<div class="mgrid">${[...l,['guide','','help','Kaise karna hai?','3 aasan qadam']].map(([a,v,i,t,s])=>`<button class="card" data-a="${a}" ${v?`data-v="${v}"`:''}><span class="sic">${I(i)}</span><div><b>${t}</b><div class="sub">${s}</div></div></button>`).join('')}</div>`;};
 
@@ -2454,11 +2456,11 @@ function upCampHtml(id){const ks=new Set(upAccs(id).map(x=>x.key)),l=campaigns()
 
 // 📲 Social queue: sirf Uploader AI (+ Admin check). TikTok yahan nahi — wo human uploader ka hai.
 function socCard(v){const x=accByKey(v.acc),id=driveId(v.link),u=safeUrl(v.link),K=esc(v.id),left=socLeft(v);
- const rows=socPlats(x).map(pl=>{const d=v.soc&&v.soc[pl],done=socDone(v,pl),url=d&&safeUrl(d.url);
+ const rows=socPlats(x).map(pl=>{const d=v.soc&&v.soc[pl],done=socDone(v,pl),url=(d&&safeUrl(d.url))||(v.fbSrc&&pl==='fb'&&done?safeUrl(v.url):null);
   return `<div class="between" style="gap:10px;padding:10px 0;border-top:1px solid var(--bd)"><button class="btn sm ${done?'ok':''}" data-a="socPost" data-id="${K}" data-v="${pl}" aria-pressed="${done}">${done?'☑':'☐'} ${SOC_PLAT[pl][0]} ${SOC_PLAT[pl][1]}</button><span class="sub" style="text-align:right">${done?(url?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Post kholo ↗</a>`:'✓ Post ho gayi'):'baqi'}</span></div>`;}).join('');
  return `<div class="card vc upcard">${vHead(v,`<span class="pp ${left.length?'a':'g'}" style="font-size:11.5px">${left.length?left.length+' baqi':'✓ Sab ho gaya'}</span>`)}
   ${v.title?`<div class="qtitle">${esc(v.title)}</div>`:''}
-  <div class="sub" style="margin-top:6px">🎬 ${esc(mName(crOf(v)))} · TikTok: ${v.dd?'✓ post ho gayi':'human uploader karega'}</div>
+  <div class="sub" style="margin-top:6px">${v.fbSrc?'📘 Facebook section wali · SelfCare socials par daalni hai'+(v.st==='back'&&v.why?' · ⚠️ '+esc(v.why):''):`🎬 ${esc(mName(crOf(v)))} · TikTok: ${v.dd?'✓ post ho gayi':'human uploader karega'}`}</div>
   <div class="vcap">${esc(v.cap||'')}</div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}
   <div class="row" style="margin-top:12px;flex-wrap:wrap">${u?`<a class="btn pri" style="color:#fff;text-decoration:none" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">⬇️ Video download</a>`:''}<button class="btn sm" data-a="vidCopy" data-id="${K}">📋 Caption copy</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div>
   <div style="margin-top:8px">${rows}</div></div>`;}
@@ -2466,7 +2468,7 @@ V.soc=()=>{if(!isAdm()&&!isUploaderAI()){VIEW='home';return V.home();}
  const q=socQueue(),done=socVids().filter(v=>!socLeft(v).length);
  const byAcc={};q.forEach(v=>{(byAcc[v.acc]=byAcc[v.acc]||[]).push(v);});
  const secs=Object.keys(byAcc).map(k=>{const x=accByKey(k);return sec('📲 '+esc(accTitle(x)),`<span class="chip">${byAcc[k].length} baqi</span>`,`<div class="grid c2">${byAcc[k].map(socCard).join('')}</div>`);}).join('');
- return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>📲 Social upload</h2><div class="sub">SelfCare saari videos + Dr Lina: Facebook · Instagram · YouTube &nbsp;|&nbsp; Sara sirf aaj ki niche: Facebook · Instagram<br>TikTok human uploader karega — yahan sirf social hai. Har video mein usi product ka affiliate link + disclosure daalo.</div></div>`
+ return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>📲 Social upload</h2><div class="sub">SelfCare saari videos + Dr Lina sirf nayi (1 Jan se): Facebook · Instagram · YouTube &nbsp;|&nbsp; Sara sirf aaj ki niche: Facebook · Instagram<br>TikTok human uploader karega — yahan sirf social hai. Har video mein usi product ka affiliate link + disclosure daalo.</div></div>`
  +(q.length?secs:`<div class="sec">${empty('🎉 Social queue khali hai')}</div>`)
  +(done.length?fold('socdone','✓ Ho gayi',done.length,()=>`<div class="grid c2">${done.map(socCard).join('')}</div>`):'');};
 
@@ -2532,7 +2534,7 @@ function fbMember(){const f=fbMy(ME.id),rm=fbBin().filter(v=>v.rmBy===ME.id&&bin
    +(f.back.length?fold('fbbk','↩ Admin ko bheji, jawab baqi',f.back.length,()=>`<div class="list">${f.back.map(v=>`<div class="card fbr"><div><b>${esc(fbNm(v))}</b><div class="sub">${esc(v.why||'')}</div></div></div>`).join('')}</div>`):'')
    +(f.dn.length?fold('fbdn','✓ Aaj post hui',f.dn.length,()=>`<div class="list">${f.dn.slice().reverse().map(fbRow).join('')}</div>`):'')
    +(rm.length?fold('fbrm','🗑 Aaj hatayi',rm.length,()=>`<div class="list">${rm.map(v=>binRow(v,fbNm(v),'fbRest')).join('')}</div>`):'');}
-V.fb=()=>isAdm()?fbAdmin():fbMember();
+V.fb=()=>(isAdm()||isUploaderAI())?V.soc():V.home(); // Facebook section khatm — videos Social queue (Uploader AI) mein hain
 // Home par chhota hissa
 function pipeHome(){let h='';
   if(isUp()&&deptOn('gaming')){const P=upPlan();h+=`<div class="card" style="margin-top:12px"><div class="between"><div data-a="upCamp" style="cursor:pointer;min-width:0"><b style="font-size:15px">Campaign plan</b><div class="sub num">Aaj ${P[0]} · Kal ${P[1]}${P[2]?' · Aage '+P[2]:''}</div></div><div class="row"><button class="btn sm" data-a="upCamp">Dekho</button><button class="btn sm pri" data-a="campAdd" aria-label="Campaign add karo">＋</button></div></div></div>`;}
@@ -2643,7 +2645,7 @@ function memSheet(){const m=member(MEMS);if(!m||$('#sheet').hidden||!canAtt(m.id
   const ttl=(t,body)=>`<div style="margin-top:14px"><b style="font-size:13px;color:var(--t2)">${t}</b><div style="margin-top:6px">${body}</div></div>`;
   box.innerHTML=`<div class="sh-h"><b>${esc(m.name)}</b><button class="x" data-a="closeSheet">✕</button></div>
    <div class="sh-sub">${tags(m)} ${stPill(s)}</div>
-   <div class="qa ${isAdm()?'q5':''}">${canTask()&&m.id!==ME.id?`<button data-a="taskAdd" data-to="${m.id}">${I('check')}Task do</button>`:''}${canAtt(m.id)&&!m.ai?`<button data-a="calOpen" data-m="${m.id}">${I('cal')}Mahina</button>`:''}${isAdm()?`<button data-a="memWork" data-m="${m.id}">${I('phone')}Accounts</button><button data-a="fbNew" data-m="${m.id}">${I('fb','#4f9dff')}Facebook</button><button data-a="memEdit" data-id="${m.id}">${I('pen')}Badlo</button>`:''}</div>
+   <div class="qa ${isAdm()?'q5':''}">${canTask()&&m.id!==ME.id?`<button data-a="taskAdd" data-to="${m.id}">${I('check')}Task do</button>`:''}${canAtt(m.id)&&!m.ai?`<button data-a="calOpen" data-m="${m.id}">${I('cal')}Mahina</button>`:''}${isAdm()?`<button data-a="memWork" data-m="${m.id}">${I('phone')}Accounts</button><button data-a="memEdit" data-id="${m.id}">${I('pen')}Badlo</button>`:''}</div>
    ${ttl('⚠️ Masle',s.is.length?`<div class="list">${s.is.map(x=>`<div class="alert ${x.c==='r'?'r':''}" style="padding:8px 10px"><b>${x.ic}</b><div class="tx">${esc(x.t)}${x.s?`<small>${esc(x.s)}</small>`:''}</div></div>`).join('')}</div>`:empty('✅ Sab theek — koi masla nahi'))}
    ${ttl('📅 Aaj',s.r.off?'<div class="sub">🌙 Aaj chhutti</div>':cntCard(s.cnt)+`<div class="sub" style="margin-top:8px">Kal: 🎬 Bani ${memCount(m.id,YDAY0).bani} · 📤 Post ${memCount(m.id,YDAY0).post}${s.esc?' · ⬆ Escalation: '+(s.esc===2?'Admin':'Manager'):''}${lastAt(m.id)?' · aakhri kaam '+t12(hhmm(lastAt(m.id))):''}</div>`)}
    ${s.accs.length?ttl('📱 Accounts — aaj',`<div class="ppills" style="justify-content:flex-start">${s.accs.map(x=>{const c=accCount(x);return `<span class="pp ${c.capped>=c.t?'g':'a'}" data-a="accOpen" data-k="${esc(x.key)}" style="cursor:pointer">${esc(accTitle(x))} 🎬${c.bani}/${c.t} 📤${c.post} ⏳${c.queue} ›</span>`;}).join('')}</div>`):''}
@@ -3425,7 +3427,7 @@ A.fbDel=d=>{if(!canDelete()){toast('🗑 Delete sirf Manager/Admin kar sakta hai
 A.fbRest=d=>{if(!isAdm()){toast('↩ Wapas sirf Admin la sakta hai',1);return;}const v=fbBin().find(q=>q.id===d.id);if(!v)return;
   const doIt=()=>{auditLog('fb-restore',v.id+' '+fbNm(v));upd('work/ops/fb/'+v.id,{removed:null,rmBy:null,rmAt:null,rmWhy:null});toast('✓ Wapas aa gayi — '+fbNm(v));};
   if(fbAll().some(q=>fbKey(q.link)===fbKey(v.link)))askSheet('↩ Wapas lao?','Yahi video pehle se list mein hai. Wapas lane se do entries ho jayengi.','Haan, phir bhi lao',doIt);else doIt();};
-A.vidCopy=d=>{const v=vidOf(d.id);if(v)copyTxt(v.cap||'','📋 Caption copy ho gaya');};
+A.vidCopy=d=>{const v=vidOf(d.id)||socFind(d.id);if(v)copyTxt(v.cap||'','📋 Caption copy ho gaya');};
 A.sndEdit=d=>{const v=vidOf(d.id);if(!v)return;form({title:'🎵 Music link',sub:'Competitor ki video ka link daalo, jis ki awaz li hai. Uploader isi sound par post karega.',f:[{k:'snd',l:'🎵 Competitor ki video ka link',v:v.snd,ph:'https://www.tiktok.com/@…/video/…',paste:1},{k:'nos',l:'🎙 Is video mein apni awaz hai',t:'check',v:!!v.nos}],save:'✓ Save',go:f=>{const snd=f.nos?'':sndUrl(f.snd);if(!f.nos&&!snd){toast(snd===null?'Ye TikTok video ka link nahi. Video kholo, Share, Copy link':'🎵 Competitor ki video ka link daalo',1);return false;}if(!vidOf(v.id))return;upd('work/ops/vids/open/'+v.id,{snd:snd||null,nos:f.nos?1:null,editAt:nowMs()});auditLog('sound-link',v.id);toast('✓ Music link lag gaya');}});};
 A.vidBack=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;form({title:'↩ Video wapas bhejo',sub:'Banane wale ko wajah dikhegi, wo theek karke dobara bhejega.',
   f:[{k:'r',l:'Kya masla hai',t:'select',o:['Drive link nahi khul raha','Caption ghalat hai',...(needSnd(v)?['Sound ka link nahi ya kharab hai']:[]),...(goV(v)?['Location ka tag GREEN nahi']:[]),'Video ki quality kharab hai','Ghalat account ki video hai','Campaign ke rules poore nahi','Doosri wajah (neeche likho)'].map(s=>[s,s])},{k:'t',l:'Tafseel (optional)',t:'area'}],save:'Wapas bhejo',
@@ -3446,8 +3448,12 @@ A.socPost=d=>{if(!isAdm()&&!isUploaderAI())return;const v=socFind(d.id),pl=d.v;i
  const cur=(v.soc&&v.soc[pl])||{},dom={fb:/facebook\.com$/i,ig:/instagram\.com$/i,yt:/(youtube\.com|youtu\.be)$/i}[pl];
  form({title:SOC_PLAT[pl][0]+' '+SOC_PLAT[pl][1]+' — '+esc(accTitle(x)),sub:'Post ho jaye to tick karo aur post ka link daal do. Affiliate link + disclosure caption mein lazmi hai.',f:[{k:'done',l:'✓ Post ho gayi',t:'check',v:!cur.done},{k:'url',l:'🔗 Post ka link (optional)',v:cur.url||'',ph:'https://…',paste:1}],save:'✓ Save',
  go:f=>{const u=f.url?safeUrl(f.url):'';if(f.url&&(!u||!dom.test(new URL(u).hostname))){toast(SOC_PLAT[pl][1]+' ka sahi link daalo ya khali chhoro',1);return false;}
-  const n=socFind(v.id);if(!n)return;const path=(n.dd?'work/ops/vids/done/'+n.dd+'/':'work/ops/vids/open/')+n.id;
-  upd(path+'/soc/'+pl,f.done?{done:1,url:u||null,at:nowMs(),by:ME.role==='member'?ME.id:'admin'}:null);
+  const n=socFind(v.id);if(!n)return;const who=ME.role==='member'?ME.id:'admin';
+  if(n.fbSrc){const o={['soc/'+pl]:f.done?{done:1,url:u||null,at:nowMs(),by:who}:null};
+   if(pl==='fb'){o.st=f.done?'done':'open';o.doneAt=f.done?nowMs():null;o.by=f.done?who:null;o.url=f.done?(u||null):null;if(f.done)o.why=null;}
+   upd('work/ops/fb/'+n.fbId,o);}
+  else{const path=(n.dd?'work/ops/vids/done/'+n.dd+'/':'work/ops/vids/open/')+n.id;
+   upd(path+'/soc/'+pl,f.done?{done:1,url:u||null,at:nowMs(),by:who}:null);}
   auditLog('social-post',accTitle(x)+' '+pl+' '+(f.done?(u||'link baqi'):'wapas baqi'));toast(f.done?'✓ '+SOC_PLAT[pl][1]+' ho gayi':'↩ Baqi mein wapas');}});};
 
 A.vidPost=d=>{const v=vidOf(d.id);if(!v||!canPostV(v))return;if(goV(v)&&+v.dur>0&&+v.dur<=15){toast('⏱ GO video 15 second se chhoti hai — post nahi hogi, maker 15s se upar ki dobara bheje',1);return;}if(isSV(v)){toast('📝 Ye script+voice hai — pehle video bane gi, phir post hogi',1);return;}if(vidBroken(v)){toast('⚠️ Link masla: '+vidBroken(v)+' — pehle creator theek kare, upload nahi hogi',1);return;}
