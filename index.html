@@ -609,6 +609,19 @@ html,body{overflow-x:clip}img,iframe,video{max-width:100%}
 .qverdict{flex:1;min-width:130px;font-size:14.5px;font-weight:850;border-radius:14px}
 .qualBig{background:linear-gradient(135deg,var(--ac),#9b7bff)!important;box-shadow:0 12px 30px #7566ff44}
 @media(max-width:699px){.qcard{padding:12px}.qkpi b{font-size:21px}.qplay i{width:52px;height:52px}.qpane{min-height:170px}}
+
+/* big videos v2027.28 — upload queue: bare card, bara 9:16 play, kam text */
+.upgrid{display:grid;gap:16px}
+@media(min-width:900px){.upgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.upcard{border-radius:20px;padding:16px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.upcard .qmedia{gap:12px}
+.upcard .qpane{max-height:540px;min-height:230px;border-radius:18px}
+.upcard .vcap{max-height:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.upcard .vst .btn{min-height:52px;font-size:14.5px}
+.sndadd{width:100%;color:var(--tx)}
+.vth{width:104px;height:184px;border-radius:14px}
+.vth i{width:34px;height:34px;font-size:13px;right:8px;bottom:8px}
+@media(max-width:699px){.upcard{padding:13px}.upcard .qpane{min-height:200px}}
 </style>
 </head>
 <body>
@@ -825,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.27' /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.28' /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1439,7 +1452,7 @@ function accDay(x){
   +cam()
   +prodHtml(x)
   +accBaniHtml(x)
-  +(ac.qE.length?sec('⏳ Upload baqi — post karni hain',`<span class="chip">${ac.qE.length}</span>`,`<div class="grid c2">${ac.qE.map(v=>adm||up?upCard(v):mkCard(v)).join('')}</div>`):'')
+  +(ac.qE.length?sec('⏳ Upload baqi — post karni hain',`<span class="chip">${ac.qE.length}</span>`,`<div class="upgrid">${ac.qE.map(v=>adm||up?upCard(v):mkCard(v)).join('')}</div>`):'')
   +(ac.brE.length?sec('⚠️ Link masla — upload nahi hogi',`<span class="chip">${ac.brE.length}</span>`,`<div class="grid c2">${ac.brE.map(mkCard).join('')}</div>`):'')
   +upList(ac.postE,10)
   +(adm?sec('Pichle 7 din','<span class="sub">🎬 bani / 📤 post</span>',`<div class="card">${weekChart(x)}</div>`):'');}
@@ -2182,16 +2195,15 @@ const stOf=v=>{const r=stGet()[v.id]||{};return {s:!!v.snd&&r.s===v.snd,d:!!r.d&
 function stSet(v,k){const o=stGet(),op=new Set([...OVID(),...fbAll()].map(q=>q.id));Object.keys(o).forEach(i=>{if(!op.has(i))delete o[i];});o[v.id]={...o[v.id],[k]:k==='s'?v.snd:linkKey(v.link)};try{localStorage.setItem(LS_ST,JSON.stringify(o));}catch(e){}setTimeout(render,350);}
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
 // Uploader: 1 sound (Growth aur TikTok GO) → 2 video + caption → 3 posted. Agla qadam roshan, ho chuka ✓
-function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc),sg=safeUrl(v.snd),s=sg?1:0,st=stOf(v),nw=sg&&!st.s?1:u&&!st.d?2:3,no=(ok,n)=>ok?'✓ ':n+' · ';
-  return `<div class="card vc ${c==='r'?'hot':''}">${vHead(v,`<span class="pp ${c}" style="font-size:11.5px">${t}</span>`)}
+function upCard(v){const [t,c]=dueLbl(v),id=driveId(v.link),u=safeUrl(v.link),own=isAdm()||isHeadOf('up'),K=esc(v.id),x=accByKey(v.acc),sg=safeUrl(v.snd),s=sg?1:0,st=stOf(v),nw=sg&&!st.s?1:u&&!st.d?2:3,no=(ok,n)=>ok?'✓ ':n+' · ',cp=safeUrl(v.comp)||sg,cid=ttId(cp),play=(side,lab)=>`<button class="qplay" data-a="qPlay" data-id="${K}" data-v="${side}" aria-label="${lab} play karo"><i>▶</i></button>`,close=side=>`<button class="qclose" data-a="qPlay" data-id="${K}" data-v="${side}" aria-label="Band karo">✕</button>`,ours=QPLAY.has('v:'+v.id)&&id?`<div class="qpane"><span class="qlab">🎬 Hamari</span>${close('v')}<iframe src="https://drive.google.com/file/d/${id}/preview" allow="autoplay;fullscreen" allowfullscreen loading="lazy" title="Hamari video"></iframe></div>`:`<div class="qpane"><span class="qlab">🎬 Hamari</span>${id&&!THB.has(id)?`<img src="https://lh3.googleusercontent.com/d/${id}=w400" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="THB.add('${id}');this.remove()">`:''}${id?play('v','Hamari video'):'<div class="qempty"><span class="qi">🎬</span>Preview nahi</div>'}</div>`,comp=cp?(QPLAY.has('c:'+v.id)&&cid?`<div class="qpane"><span class="qlab">🏆 Competitor</span>${close('c')}<iframe src="https://www.tiktok.com/embed/v2/${cid}" allow="autoplay;fullscreen" allowfullscreen loading="lazy" title="Competitor video"></iframe></div>`:`<div class="qpane"><span class="qlab">🏆 Competitor</span><div class="qempty"><span class="qi">🏆</span>${cid?'':`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(cp)}" target="_blank" rel="noopener noreferrer">Competitor kholo ↗</a>`}</div>${cid?play('c','Competitor'):''}</div>`):`<div class="qpane"><span class="qlab">🏆 Competitor</span><div class="qempty"><span class="qi">🏆</span>Competitor link nahi</div></div>`;
+  return `<div class="card vc upcard ${c==='r'?'hot':''}">${vHead(v,`<span class="pp ${c}" style="font-size:11.5px">${t}</span>`)}
    ${v.editAt&&v.editAt-(+v.created||0)>1000?'<div style="margin-top:8px"><span class="pp a" style="font-size:11px">✏️ Creator ne badli hai, nayi wali lo</span></div>':''}
 
    ${own?`<div class="sub" style="margin-top:4px">🎬 ${esc(mName(v.maker))} → 📤 ${esc(x&&upOf(x)?mName(upOf(x)):'uploader set nahi')}</div>`:''}
-   ${vCamp(v)}<div class="vbd">${vThumb(v)}<div style="flex:1;min-width:0">${v.title?`<div style="margin-top:10px;font-weight:700">${esc(v.title)}</div>`:''}<div class="vcap">${esc(v.cap)}</div></div></div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}${repChip(v)}${scrHtml(v)}
-   ${needSnd(v)&&!v.snd&&!v.nos?`<div style="margin-top:10px"><button class="btn sm" data-a="sndEdit" data-id="${K}">🎵 Music link daalo</button></div>`:''}
+   ${vCamp(v)}${v.title?`<div class="qtitle">${esc(v.title)}</div>`:''}<div class="qmedia"><div>${ours}</div><div>${comp}</div></div><div class="vcap">${esc(v.cap)}</div>${v.note?`<div class="sub" style="margin-top:6px;color:#fcd34d">📝 ${esc(v.note)}</div>`:''}${repChip(v)}${scrHtml(v)}
    ${v.ln?`<div class="vloc"><span class="sic">📍</span><div style="flex:1;min-width:0"><b>${esc(v.ln)}</b><div class="sub">${v.la?esc(v.la)+' · ':''}<span style="color:#4ade80">GREEN tag</span></div></div><button class="btn sm" data-a="locCopy" data-id="${K}">Copy</button></div>`:goV(v)?'<div style="margin-top:10px"><span class="pp a" style="font-size:11.5px">📍 Location nahi aayi, creator se maango</span></div>':''}
-   ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${sg?`<a class="btn snd" style="color:var(--tx);text-decoration:none" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>🎵 Music / Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:needSnd(v)&&!v.nos?`<button class="btn sm" data-a="sndEdit" data-id="${K}">🎵 Music link daalo</button>`:''}${u&&!isSV(v)?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:isSV(v)?'<span class="pp">📝 Script + Voice — video baqi</span>':'<span class="pp r">Link kharab</span>'}<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`:`
-   <div class="vst two">${sg?`<a class="btn snd ${nw===1?'now':st.s?'dn':''}" data-st="s" data-id="${K}" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>${no(st.s,1)}🎵 Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:''}${u&&!isSV(v)?`<a class="btn ${nw===2?'now':st.d?'dn':''}" data-st="d" data-id="${K}" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">${no(st.d,s+1)}⬇️ Video + caption</a>${IOS&&st.d?'<div class="sub" style="text-align:center">iPhone: Files kholo → video → Share → <b>Save Video</b>, phir TikTok mein aa jayegi</div>':''}`:isSV(v)?'<span class="btn">📝 Script + Voice — video baqi</span>':'<span class="btn bad">Link kharab</span>'}
+   ${admOff(x&&upOf(x))?`<div class="row" style="margin-top:12px">${sg?`<a class="btn snd" style="color:var(--tx);text-decoration:none" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>🎵 Music / Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:`<button class="btn snd sndadd" data-a="sndEdit" data-id="${K}"><span>🎵 Music link daalo</span><small>Competitor ki video ka link, jis ki awaz li hai</small></button>`}${u&&!isSV(v)?`<a class="btn sm" style="color:var(--tx);text-decoration:none" href="${esc(u)}" target="_blank" rel="noopener noreferrer">👁 Video dekho</a>`:isSV(v)?'<span class="pp">📝 Script + Voice — video baqi</span>':'<span class="pp r">Link kharab</span>'}<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button></div></div>`:`
+   <div class="vst two">${sg?`<a class="btn snd ${nw===1?'now':st.s?'dn':''}" data-st="s" data-id="${K}" href="${esc(sg)}" target="_blank" rel="noopener noreferrer"><span>${no(st.s,1)}🎵 Sound kholo</span><small>Save karo, isi sound par post karo</small></a>`:`<button class="btn snd sndadd" data-a="sndEdit" data-id="${K}"><span>🎵 Music link daalo</span><small>Competitor ki video ka link, jis ki awaz li hai</small></button>`}${u&&!isSV(v)?`<a class="btn ${nw===2?'now':st.d?'dn':''}" data-st="d" data-id="${K}" href="${esc(dlUrl(id,u))}" ${id?'':'target="_blank" '}rel="noopener noreferrer">${no(st.d,s+1)}⬇️ Video + caption</a>${IOS&&st.d?'<div class="sub" style="text-align:center">iPhone: Files kholo → video → Share → <b>Save Video</b>, phir TikTok mein aa jayegi</div>':''}`:isSV(v)?'<span class="btn">📝 Script + Voice — video baqi</span>':'<span class="btn bad">Link kharab</span>'}
     <button class="btn ${nw===3?'pri now':''}" data-a="vidPost" data-id="${K}">${s+2} · ✓ Post ho gayi</button></div>
    <div class="between" style="margin-top:8px"><div class="row"><button class="btn sm ghost" style="padding:0 8px" data-a="vidCopy" data-id="${K}">📋 Caption</button>${u&&id?`<a class="sub" href="${esc(u)}" target="_blank" rel="noopener noreferrer">↗ Drive</a>`:''}</div><div class="row">${canDelete()?`<button class="btn sm ghost" data-a="vidDel" data-id="${K}">🗑 Hatao</button>`:''}${verdictBtn(v)}<button class="btn sm ghost" data-a="vidBack" data-id="${K}">↩ Masla hai</button></div></div></div>`}`;}
 
