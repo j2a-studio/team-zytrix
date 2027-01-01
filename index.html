@@ -838,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.30' /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.31' /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -867,11 +867,21 @@ const progOfM=m=>(m&&m.ai&&PROGS[m.prog])?m.prog:'';
 const isUploaderAI=m=>{m=m||(ME&&member(ME.id));return !!(m&&m.ai&&String(m.name||'').trim().toLowerCase()==='uploader ai');};
 const SOC_PLAT={fb:['📘','Facebook'],ig:['📸','Instagram'],yt:['▶️','YouTube']};
 const socPlats=x=>!x?[]:catOf(x)==='shop'?['fb','ig']:catOf(x)==='mon'?['fb','ig','yt']:[];
-const socVids=()=>{const seen={},all=[];[...OVID(),...DAYS.flatMap(d=>DVID(d))].forEach(v=>{if(seen[v.id]||vidOff(v)||isSV(v)||v.st==='back'||(!v.dd&&vidBroken(v)))return;const x=accByKey(v.acc);if(!x||!liveAcc(x)||!socPlats(x).length)return;seen[v.id]=1;all.push(v);});return all.sort((a,b)=>(+b.created||0)-(+a.created||0));};
+// v2027.31 queue scope: Sara (Shop) sirf aaj ki current-niche; SelfCare ALL videos ever; baqi monetized open+14 din.
+const isSelfCare=x=>!!x&&/self\s*care/i.test(String(x.o.label||'')+' '+String(x.a.name||''));
+const socAllDays=()=>[...new Set([...DAYS,...Object.keys(getIn(OPS(),['vids','done'])||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d))])].sort();
+const socNiche=v=>{const p=v&&v.prod?prodOf(v.prod):null;return p?String(p.niche||'').trim().toLowerCase():'';};
+const socShopNiche=x=>{const pool=[...OVID(),...DVID(TODAY)].filter(v=>v.acc===x.key&&v.cday===TODAY&&!isSV(v)&&v.st!=='back'&&socNiche(v));
+ const by={};pool.forEach(v=>{const n=socNiche(v);by[n]=by[n]||{n:0,at:0};by[n].n++;by[n].at=Math.max(by[n].at,+v.created||0);});
+ const best=Object.values(by).sort((a,b)=>b.n-a.n||b.at-a.at)[0];if(best)return Object.keys(by).find(k=>by[k]===best);
+ const ps=prodsOf(x).filter(p=>p.created&&ymd(pkD(+p.created))===TODAY&&String(p.niche||'').trim()).sort((a,b)=>(+b.created||0)-(+a.created||0));
+ return ps.length?String(ps[0].niche).trim().toLowerCase():'';};
+const socInScope=(v,x)=>catOf(x)==='shop'?(v.cday===TODAY&&!!socNiche(v)&&socNiche(v)===socShopNiche(x)):isSelfCare(x)?true:(!v.dd||DAYS.includes(v.dd));
+const socVids=()=>{const seen={},all=[];[...OVID(),...socAllDays().flatMap(d=>DVID(d))].forEach(v=>{if(seen[v.id]||vidOff(v)||isSV(v)||v.st==='back'||(!v.dd&&vidBroken(v)))return;const x=accByKey(v.acc);if(!x||!liveAcc(x)||!socPlats(x).length||!socInScope(v,x))return;seen[v.id]=1;all.push(v);});return all.sort((a,b)=>(+b.created||0)-(+a.created||0));};
 const socDone=(v,pl)=>!!(v.soc&&v.soc[pl]&&v.soc[pl].done);
 const socLeft=v=>socPlats(accByKey(v.acc)).filter(pl=>!socDone(v,pl));
 const socQueue=()=>socVids().filter(v=>socLeft(v).length);
-const socFind=id=>socVids().find(v=>v.id===id)||[...OVID(),...DAYS.flatMap(d=>DVID(d))].find(v=>v.id===id);
+const socFind=id=>socVids().find(v=>v.id===id)||[...OVID(),...socAllDays().flatMap(d=>DVID(d))].find(v=>v.id===id);
 
 const myProg=()=>isAdm()?'':progOfM(member(ME.id));
 const isProgMgr=()=>!!myProg()&&myProg()!=='ops';
@@ -962,7 +972,7 @@ const myOpenTasks=id=>tasks().filter(t=>tFor(t,id)&&tLive(t)&&!tDoneBy(t,id));
 // Pehle chhota zaroori data (login), phir baqi. Haazri/payment sirf zaroori mahine ka — 1000 members par bhi tez.
 const LIS1=['work/ops/config','work/ops/members'];
 const LIS2=['work/ops/vids/open','work/ops/tasks','work/ops/campaigns','work/ops/stock','work/ops/posts/'+TODAY,'work/ops/vids/done/'+TODAY,'work/ops/pd/'+TODAY,'work/ops/pm/'+YM,'work/ops/daily/'+TODAY,'work/ops/rd/'+TODAY,'work/ops/online','work/ops/fb','work/ops/audit/'+TODAY,'work/ops/paylock/'+YM,'work/ops/vids/bin','tiktokMobiles','tiktok'];
-const LIS3=DAYS.slice(0,-1).reverse().flatMap(d=>['work/ops/posts/'+d,'work/ops/vids/done/'+d]);   // purane din
+const LIS3=[...DAYS.slice(0,-1).reverse().flatMap(d=>['work/ops/posts/'+d,'work/ops/vids/done/'+d]),'work/ops/vids/done'];   // purane din + poori done history (SelfCare all videos Uploader AI ko)
 // ── Mahine ka data (haazri, check-in, posts, payment): admin/manager ko sab ka, member ko sirf apna ──
 const MON_ON={};
 function monthListen(ym){
@@ -2456,7 +2466,7 @@ V.soc=()=>{if(!isAdm()&&!isUploaderAI()){VIEW='home';return V.home();}
  const q=socQueue(),done=socVids().filter(v=>!socLeft(v).length);
  const byAcc={};q.forEach(v=>{(byAcc[v.acc]=byAcc[v.acc]||[]).push(v);});
  const secs=Object.keys(byAcc).map(k=>{const x=accByKey(k);return sec('📲 '+esc(accTitle(x)),`<span class="chip">${byAcc[k].length} baqi</span>`,`<div class="grid c2">${byAcc[k].map(socCard).join('')}</div>`);}).join('');
- return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>📲 Social upload</h2><div class="sub">SelfCare + Dr Lina: Facebook · Instagram · YouTube &nbsp;|&nbsp; Sara: Facebook · Instagram<br>TikTok human uploader karega — yahan sirf social hai. Har video mein usi product ka affiliate link + disclosure daalo.</div></div>`
+ return `<div class="hi"><div class="sub">${dateL()} · v${APP_VER}</div><h2>📲 Social upload</h2><div class="sub">SelfCare saari videos + Dr Lina: Facebook · Instagram · YouTube &nbsp;|&nbsp; Sara sirf aaj ki niche: Facebook · Instagram<br>TikTok human uploader karega — yahan sirf social hai. Har video mein usi product ka affiliate link + disclosure daalo.</div></div>`
  +(q.length?secs:`<div class="sec">${empty('🎉 Social queue khali hai')}</div>`)
  +(done.length?fold('socdone','✓ Ho gayi',done.length,()=>`<div class="grid c2">${done.map(socCard).join('')}</div>`):'');};
 
