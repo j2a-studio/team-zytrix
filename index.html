@@ -838,7 +838,7 @@ const isAi=()=>!!ME&&!isAdm()&&isAiM(member(ME.id));
 const isScripterM=m=>!!(m&&m.scripter&&!m.ai);
 const isScripter=()=>!!ME&&!isAdm()&&isScripterM(member(ME.id));
 const canScriptMode=()=>isScripter()||(isAi()&&(!myProg()||myProg()==='crp'||isOpsAgent()));
-const APP_VER='2027.33' /* soc pocket fix v2027.33 */ /* dr lina cutoff v2027.32 */ /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
+const APP_VER='2027.34' /* count fix v2027.34: upar asal bani, cap nahi; maker-team tile */ /* soc pocket fix v2027.33 */ /* dr lina cutoff v2027.32 */ /* soc queue scope v2027.31 */ /* prod button v2027.30 */ /* uploader ai social v2027.29 */ /* big videos v2027.28 */ /* restore3 v2027.27 */ /* music v2027.26 */; /* fb visible v2027.24 */ /* fb restore v2027.23 */ /* shop products v2027.22 */ /* deep audit v2027.21 */ /* post link optional v2027.20 */
 const ROLES27={admin:'👑 Admin',manager:'⭐ Manager',scripter:'✍️ Scripter',maker:'🎬 Video Maker / Editor',uploader:'📤 Uploader',reviewer:'🔍 Reviewer',ai:'🤖 AI Member'};
 const isReviewerM=m=>!!(m&&m.reviewer&&!m.ai);
 const isReviewer=()=>isAdm()||(!!ME&&isReviewerM(member(ME.id)));
@@ -1212,12 +1212,12 @@ function progStats(pr){return memo('ps:'+pr,()=>progStatsRaw(pr));}
 function progStatsRaw(pr){const L=progAccs(pr),c=sumCount(L);return {L,t:c.t,n:c.capped,bani:c.bani,post:c.post,q:c.queue,broken:c.broken,banani:c.banani,late:c.late,mgr:mgrOfProg(pr)};}
 function ecoTile(pr){const P=PROGS[pr],s=progStats(pr);return `<div class="card" data-a="ecoGo" data-v="${pr}" style="cursor:pointer;border-top:3px solid ${P.c}"><div class="between"><b>${P.ic} ${P.n}</b><span class="num">🎬 <b>${s.bani}</b><span style="color:var(--t3)">/${s.t} bani</span></span></div><div class="sub" style="margin-top:4px">📤 Post ${s.post} · ⏳ Upload baqi ${s.q}${s.late?` · <span style="color:#f87171">${s.late} late</span>`:''} · 🎯 Banani baqi ${s.banani}</div><div class="sub">🤖 Manager: ${s.mgr?esc(s.mgr.name):'abhi nahi banaya'}</div></div>`;}
 const DEPT_CATS={crp:['mon'],tgo:['tgo'],gaming:['gaming'],shop:['shop'],grow:['grow'],live:[],up:[]};
-function deptProg(k){const L=k==='up'?accounts().filter(x=>liveAcc(x)&&isSplit(x)):deptAccs(k);const c=sumCount(L);return {n:c.capped,t:c.t,cnt:c,acc:L.length};}
+function deptProg(k){const L=k==='up'?accounts().filter(x=>liveAcc(x)&&isSplit(x)):deptAccs(k);const c=sumCount(L);return {n:c.capped,bani:c.bani,t:c.t,cnt:c,acc:L.length};}
 const deptAccs=k=>accounts().filter(x=>liveAcc(x)&&(DEPT_CATS[k]||[]).includes(catOf(x)));
 const deptMgr=k=>{const D=DEPTS[k]||{};return (D.mgr&&member(D.mgr))||members().find(m=>m.head===k)||mgrOfProg(k==='tgo'?'go':k)||null;};
 function deptCard(k){const D=DEPTS[k],mgr=deptMgr(k),tr=safeUrl(D.train),pr=deptProg(k),ok=pr.t>0&&pr.n>=pr.t;
   return `<div class="card" style="border-top:3px solid ${D.c}"><div class="between"><b>${D.ic} ${esc(D.n)}</b></div>
-  <div class="between" style="margin-top:10px;align-items:baseline"><b class="num" style="font-size:24px;color:${ok?'#4ade80':''}">${pr.t?pr.n+'<small style="font-size:13px;color:var(--t3)">/'+pr.t+'</small>':'—'}</b><span class="sub">${pr.acc} accounts</span></div>
+  <div class="between" style="margin-top:10px;align-items:baseline"><b class="num" style="font-size:24px;color:${ok?'#4ade80':''}">${pr.t?pr.bani+'<small style="font-size:13px;color:var(--t3)">/'+pr.t+'</small>':'—'}</b><span class="sub">${pr.acc} accounts</span></div>
   ${pr.t?`<div class="bar" style="margin-top:8px"><i class="${ok?'ok':''}" style="width:${pct(pr.n,pr.t)}%;background:${ok?'':D.c}"></i></div>`:''}
   <div class="sub" style="margin-top:8px">📤 Post ${pr.cnt.post} · ⏳ Upload baqi ${pr.cnt.queue}${pr.cnt.late?` · <span style="color:#f87171">${pr.cnt.late} late</span>`:''}</div>
   <div class="sub" style="margin-top:4px">⭐ ${mgr?esc(mgr.name):'<span style="color:#f87171">Manager nahi</span>'}</div>
@@ -1229,7 +1229,7 @@ function progHome(){const pr=myProg(),P=PROGS[pr],m=member(ME.id)||{};
   if((pr==='shop'||pr==='gaming')&&!deptOn(pr))return `<div class="hi"><div class="sub">${dateL()}</div><h2>${P.ic} ${P.n}</h2><div class="sub">${esc(m.name||'')}</div></div><div class="sec">${empty('⏸ Ye department abhi band hai. Admin on kare to accounts, targets aur kaam khud wapas aa jayega — data mehfooz hai.')}</div>`;
   const s=progStats(pr),tk=tasks().filter(t=>tLive(t)&&(t.by===ME.id||t.to===ME.id));
   return `<div class="hi"><div class="sub">${dateL()}</div><h2>${P.ic} ${P.n}</h2><div class="sub">${esc(m.name||'')} · sirf ye program</div></div>
-  <div class="hero"><div class="hrow" style="margin-top:0">${ring(pct(s.n,s.t),s.t&&s.n>=s.t?'#22c55e':P.c,112,`<b class="num" style="font-size:27px">${s.n}<span style="font-size:14px;color:var(--t3)">/${s.t}</span></b><small>aaj bani</small>`,9)}<div class="stl"><div><span>📤 Upload hui</span><b class="num" style="color:#4ade80">${s.post}</b></div><div><span>🎯 Banani baqi</span><b class="num">${s.banani}</b></div><div><span>⏳ Upload baqi</span><b class="num" style="color:${s.late?'#f87171':''}">${s.q}${s.late?` <small>${s.late} late</small>`:''}</b></div><div><span>✅ Tasks baqi</span><b class="num">${tk.length}</b></div></div></div></div>
+  <div class="hero"><div class="hrow" style="margin-top:0">${ring(pct(s.bani,s.t),s.t&&s.n>=s.t?'#22c55e':P.c,112,`<b class="num" style="font-size:27px">${s.bani}<span style="font-size:14px;color:var(--t3)">/${s.t}</span></b><small>aaj bani</small>`,9)}<div class="stl"><div><span>📤 Upload hui</span><b class="num" style="color:#4ade80">${s.post}</b></div><div><span>🎯 Banani baqi</span><b class="num">${s.banani}</b></div><div><span>⏳ Upload baqi</span><b class="num" style="color:${s.late?'#f87171':''}">${s.q}${s.late?` <small>${s.late} late</small>`:''}</b></div><div><span>✅ Tasks baqi</span><b class="num">${tk.length}</b></div></div></div></div>
   <div class="qa"><button data-a="taskAdd">＋ Task do</button><button data-a="go" data-v="acc">📱 Accounts</button><button data-a="vidPick">🎬 Video submit</button></div>
   ${scriptDash()}${sec('📱 Mere program ke accounts','',s.L.length?`<div class="list">${s.L.map(x=>`<div class="card" data-a="open" data-v="acc" data-k="${x.key}" style="cursor:pointer"><div class="between"><b>${CAT[catOf(x)][0]} ${esc(accTitle(x))}</b><span class="num">🎬 ${accCount(x).bani}/${wantTgt(x)}</span></div><div class="sub">${cntLine(accCount(x))}</div><div class="sub">🎬 ${x.o.owner?esc(mName(x.o.owner)):'koi nahi'}${upOf(x)&&upOf(x)!==x.o.owner?' · 📤 '+esc(mName(upOf(x))):''}</div></div>`).join('')}</div>`:empty('Abhi is program mein koi account nahi. Admin naya account is program mein add kare to khud yahan aa jayega.'))}`;}
 V.home=()=>{
@@ -1275,7 +1275,7 @@ function aajAccHtml(){
 }
 V.aaj=()=>{
   if(!isAdm())return homeMember();
-  const C=sumCount(accounts().filter(liveAcc)),t=C.t,n=C.capped,late=C.late,al=alerts(),ok=t>0&&n>=t;
+  const C=sumCount(accounts().filter(liveAcc)),t=C.t,n=C.bani,late=C.late,al=alerts(),ok=t>0&&C.capped>=t;
   const qChk=qualList().filter(v=>!v.vst).length;
   const tabs=`<div class="seg2" style="margin-bottom:14px">${[['kaam','📅 Aaj'],['scr','✍️ Scripting'],['dept','🏢 Departments'],['hist','🗂 History']].map(([k,tt])=>`<button data-a="aajTab" data-v="${k}" class="${AAJT===k?'on':''}">${tt}</button>`).join('')}</div>`;
   if(AAJT==='scr')return tabs+(scriptDash()||empty('Scripting abhi khali hai'));
@@ -1437,9 +1437,9 @@ V.acc=()=>{
   if(!fl[F.acc]||!all.some(fl[F.acc][1]))F.acc=Object.keys(fl).find(k=>all.some(fl[k][1]))||'mon';
   const keys=Object.keys(fl).filter(k=>(k==='free'||k==='off')&&all.some(fl[k][1]));
   const l=all.filter(q?()=>true:fl[F.acc][1]).filter(x=>!q||[x.a.name,x.o.label,adm?x.a.email:'',adm?mobName(x.a.mobile):''].some(s=>String(s||'').toLowerCase().includes(q))).sort((a,b)=>(!!b.o.owner-!!a.o.owner)||accTitle(a).localeCompare(accTitle(b)));
-  const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+Math.min(myN(x),wantTgt(x)),0),grid=(a,g)=>`<div class="phones">${a.map(g?gamPhone:accPhone).join('')}</div>`;
+  const LA=all.filter(liveAcc),L=LA.filter(x=>member(x.o.owner)),t=L.reduce((s,x)=>s+wantTgt(x),0),n=L.reduce((s,x)=>s+myN(x),0),grid=(a,g)=>`<div class="phones">${a.map(g?gamPhone:accPhone).join('')}</div>`;
   // Qism ke tile: 💰 aur 🚀 = roz ka target · 🎮 = sirf campaigns
-  const sum=a=>[a.reduce((s,x)=>s+accCount(x).capped,0),a.reduce((s,x)=>s+wantTgt(x),0)],T=['mon','grow','tgo','shop','gaming'].map(k=>{const a=all.filter(fl[k][1]),q=k==='gaming'?a.map(campN):0;return [k,a.length,...(q?[q.reduce((s,g)=>s+g.n,0),q.reduce((s,g)=>s+g.t,0)]:sum(a.filter(x=>member(x.o.owner))))];}).filter(r=>r[1]&&catOn(r[0])),tiles=T.length>1;
+  const sum=a=>[a.reduce((s,x)=>s+accCount(x).bani,0),a.reduce((s,x)=>s+wantTgt(x),0)],T=['mon','grow','tgo','shop','gaming'].map(k=>{const a=all.filter(fl[k][1]),q=k==='gaming'?a.map(campN):0;return [k,a.length,...(q?[q.reduce((s,g)=>s+g.n,0),q.reduce((s,g)=>s+g.t,0)]:sum(a))];}).filter(r=>r[1]&&catOn(r[0])),tiles=T.length>1;
 
   return `<div><div class="between"><div class="sub num">${LA.length} accounts</div>${adm?'<button class="btn sm pri" data-a="accAdd">＋ Account</button>':''}</div>
    ${tiles?`<div class="cts n${T.length}">${T.map(([k,a,n2,t2])=>tile(F.acc===k&&!q,`data-a="fAcc" data-v="${k}"`,CAT[k][0]+' '+CAT[k][1],CAT[k][2],a,n2,t2,k==='gaming'&&(adm||!isMk())?'campaign':'aaj bani')).join('')}</div>`:t?`<div class="between" style="margin-top:16px;position:relative"><b class="num" style="font-size:24px">${n}<span style="font-size:14px;color:var(--t3)">/${t} aaj</span></b><span class="sub">${n>=t?'🎉 Poora':t-n+' baqi'}</span></div><div class="bar" style="margin-top:8px;height:8px"><i class="${n>=t?'ok':''}" style="width:${pct(n,t)}%"></i></div>`:''}</div>
@@ -2404,9 +2404,9 @@ function gamDay(id){const v=vc();v.gd=v.gd||{};if(v.gd[id])return v.gd[id];const
   campaigns().forEach(c=>{if(campMk(c)!==id)return;const l=campAct(c)?campLeft(c):0,m=campMade(c);if(!l&&!m)return;const td=l>0&&!mkB(c);if(td){a.now.push(c);a.c+=l;}else if(l)a.next.push(c);const r=m+(td?l:0),q=by[c.acc]=by[c.acc]||{m:0,t:0};a.n+=m;a.t+=r;q.m+=m;q.t+=r;});
   accounts().forEach(x=>{if(!liveAcc(x)||x.o.owner!==id||catOf(x)!=='gaming')return;const T=wantTgt(x),q=by[x.key]||{m:0,t:0},t=Math.max(0,T-q.t);if(!t)return;const n=Math.min(t,Math.max(0,wkN(x)-q.m));a.n+=n;a.t+=t;a.x.push({x,n,t});});
   a.now=planSort(a.now);return v.gd[id]=a;}
-function progs(id){const o=[],xs=accounts().filter(x=>liveAcc(x)&&x.o.owner===id),g=gamDay(id);
+function progs(id){const o=[],xs=accounts().filter(x=>liveAcc(x)&&(isMakerOf(x,id)||(accCount(x).byCr[id]||0)>0)),g=gamDay(id);
   if(deptOn('gaming')&&(g.t||g.next.length||xs.some(inGam)))o.push({k:'gaming',ic:'🎮',nm:'Gaming',c:CAT.gaming[2],n:g.n,t:g.t,a:g.next.length?'🗓 '+g.next.length+' aage':'',hot:g.now.find(isHot),left:[...g.now.map(c=>c.name),...g.x.filter(e=>e.n<e.t).map(e=>accTitle(e.x))]});
-  ['mon','grow','tgo','shop'].forEach(k=>{const l=xs.filter(x=>catOf(x)===k);if(l.length)o.push({k,ic:CAT[k][0],nm:CAT[k][1],c:CAT[k][2],n:l.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),t:l.reduce((s,x)=>s+wantTgt(x),0),a:l.length,left:l.filter(x=>wkN(x)<wantTgt(x)).map(x=>accTitle(x)+' '+(wantTgt(x)-wkN(x)))});});
+  ['mon','grow','tgo','shop'].forEach(k=>{const l=xs.filter(x=>catOf(x)===k);if(l.length)o.push({k,ic:CAT[k][0],nm:CAT[k][1],c:CAT[k][2],n:l.reduce((s,x)=>{const c=accCount(x);return s+Math.max(c.byCr[id]||0,c.capped);},0),t:l.reduce((s,x)=>s+wantTgt(x),0),a:l.length,left:l.filter(x=>wkN(x)<wantTgt(x)).map(x=>accTitle(x)+' '+(wantTgt(x)-wkN(x)))});});
   return o;}
 const mkSum=id=>{const xs=accounts().filter(x=>liveAcc(x)&&x.o.owner===id);
   return {t:xs.reduce((s,x)=>s+wantTgt(x),0),n:xs.reduce((s,x)=>s+Math.min(wkN(x),wantTgt(x)),0),c:gamDay(id).c,l:progs(id).reduce((s,p)=>s+p.t-p.n,0),b:backVids(id).length,q:OVID().filter(v=>!vidOff(v)&&v.maker===id&&v.st!=='back').length};};
@@ -2416,7 +2416,7 @@ function mkTiles(id){const me=!isAdm()&&id===ME.id,at=k=>me?`data-a="go" data-v=
 function progBody(id,k){
   if(k==='stock')return stockHtml(id);
   if(k==='gaming'){const g=gamDay(id);return isAdm()?(g.now.length||g.next.length?planHtml([...g.now,...g.next],'w'+id):'')+(g.x.length?`<div class="grid c2 sec">${g.x.map(e=>mkRow(e.x,e)).join('')}</div>`:''):gamBody(g.now,g.next,g.x);}
-  const l=accounts().filter(x=>liveAcc(x)&&x.o.owner===id&&catOf(x)===k).sort((a,b)=>(wkN(a)>=wantTgt(a))-(wkN(b)>=wantTgt(b))||accTitle(a).localeCompare(accTitle(b)));
+  const l=accounts().filter(x=>liveAcc(x)&&isMakerOf(x,id)&&catOf(x)===k).sort((a,b)=>(wkN(a)>=wantTgt(a))-(wkN(b)>=wantTgt(b))||accTitle(a).localeCompare(accTitle(b)));
   return !l.length?'':k==='tgo'&&!isAdm()?l.map(x=>locSec(x,l.length>1)).join(''):`<div class="grid c2 sec">${l.map(x=>mkRow(x)).join('')}</div>`+(k==='tgo'?l.map(x=>locSec(x,l.length>1)).join(''):'');}
 function mkProg(k){const p=progs(ME.id).find(q=>q.k===k),s=k==='stock'?stSum(ME.id):null;if(!p&&!s){OPEN.make=null;return V.make();}
   const n=s?s.n:p.n,t=s?s.g:p.t,ok=t>0&&n>=t,c=s?'#38bdf8':p.c;
